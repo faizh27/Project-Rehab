@@ -22,3 +22,10 @@ Photos: swap each .ph block for an img (see the comment above the hero).
 
 ## Domain
 CNAME points at stridekinetics.ca. No page content hardcodes a domain.
+CNAME still points at the old domain. Replace it with the new domain when ready. No page content hardcodes a domain.
+
+## Firestore security (queue tools)
+Rules are in firestore.rules. Athletes can only create a check-in (validated). Only signed-in staff can read or change the full queue.
+`board` holds a public, no-personal-info copy (ticket, status, urgent flag) for the athlete status page.
+One-time setup in the Firebase console: Authentication > enable Email/Password; add a staff user; Firestore > create document `staff/<that user's UID>` with any field; publish the rules.
+Old queue documents from before this change have no board copy. Export then delete them.

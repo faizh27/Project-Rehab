@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#2d1e17">
 <title>Staff Dashboard | Stride Kinetics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,15 +13,15 @@
 <link rel="stylesheet" href="css/tool.css">
 </head>
 <body>
-<div class="pin" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pin-c">
-<h2 id="pt">Staff access</h2><p style="color:var(--mut)">Enter the code from your event lead to open the queue dashboard.</p>
-<label for="pinInput" class="gl" style="position:absolute;left:-999px">Access code</label>
-<input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="----" autocomplete="off">
-<button class="btn" id="pinSubmit" type="button">Unlock dashboard</button>
-<div class="err" id="pinErr" role="alert">That code isn&rsquo;t right. Try again.</div></div></div>
+<div class="pin" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pt"><form class="pin-c" id="loginForm">
+<h2 id="pt">Staff sign in</h2><p style="color:var(--mut)">Sign in with your staff account to open the queue dashboard.</p>
+<label for="em" class="gl" style="text-align:left;margin-top:12px">Email</label><input type="text" id="em" inputmode="email" autocomplete="username" style="margin-top:0;font-size:17px;letter-spacing:0;text-align:left">
+<label for="pw" class="gl" style="text-align:left;margin-top:12px">Password</label><input type="password" id="pw" autocomplete="current-password" style="margin-top:0;font-size:17px;letter-spacing:0;text-align:left">
+<button class="btn" id="loginBtn" type="submit">Sign in</button>
+<div class="err" id="pinErr" role="alert">Could not sign in. Check your email and password.</div></form></div>
 
 <div class="tb"><div><div class="logo">STRIDE <b>KINETICS</b></div><div class="tag">Staff dashboard</div></div>
-<div class="tag" style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:var(--acc);display:inline-block"></span>Live, updates every few seconds</div></div>
+<div class="tag" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:var(--acc);display:inline-block"></span>Live</span><button type="button" class="btn btn-s" id="signOut" style="min-height:44px">Sign out</button></div></div>
 <main class="wrap wide">
 <div class="sum"><div><div class="n" id="sumWaiting">0</div><div class="l">Waiting</div></div><div><div class="n" id="sumTreatment">0</div><div class="l">In session</div></div><div><div class="n" id="sumCompleted">0</div><div class="l">Completed today</div></div><div><div class="n" id="sumLongest">-</div><div class="l">Longest wait</div></div></div>
 <h2 style="font-size:40px;margin-bottom:14px">Queue</h2>
@@ -30,19 +31,21 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-import { db } from './firebase-config.js';
-import { doc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-/* ====== CHANGE THIS CODE BEFORE THE EVENT. It is visible in the page source, so treat it as a soft lock only. ====== */
-const STAFF_PIN="2026";
-/* ================================================================================================================= */
+import { db, auth } from './firebase-config.js';
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { doc, updateDoc, writeBatch, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function checkPin(){if($('pinInput').value.trim()===STAFF_PIN){$('pinGate').style.display='none';listen()}else{$('pinErr').classList.add('show');$('pinInput').focus()}}
-$('pinSubmit').onclick=checkPin;$('pinInput').addEventListener('keydown',e=>{if(e.key==='Enter')checkPin()});$('pinInput').focus();
+/* Staff sign in. Rules only allow users who also have a staff/{uid} document. */
+let unsub=null;
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('pinErr').classList.remove('show');$('loginBtn').disabled=true;
+try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value)}catch(err){console.error(err);$('pinErr').classList.add('show')}finally{$('loginBtn').disabled=false}});
+$('signOut').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{if(u){$('pinGate').style.display='none';listen()}else{if(unsub){unsub();unsub=null}cache=[];$('queueList').innerHTML='';$('pinGate').style.display='flex';$('em').focus()}});
 let tab='active',cache=[];
 const toastEl=$('toast');let tt;function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2200)}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));tab=b.dataset.tab;draw()});
-function listen(){onSnapshot(collection(db,'queue'),s=>{cache=s.docs.map(d=>d.data());summary();draw()},e=>console.error('Queue listener failed',e))}
+function listen(){if(unsub)unsub();unsub=onSnapshot(collection(db,'queue'),s=>{cache=s.docs.map(d=>d.data());summary();draw()},e=>{console.error('Queue listener failed',e);$('queueList').innerHTML='<div class="empty">This account is not set up as staff, or the connection failed. Ask your event lead.</div>'})}
 const since=iso=>'~'+Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000))+' min';
 function summary(){const w=cache.filter(e=>e.status==='waiting');$('sumWaiting').textContent=w.length;$('sumTreatment').textContent=cache.filter(e=>e.status==='in-treatment').length;$('sumCompleted').textContent=cache.filter(e=>e.status==='completed').length;$('sumLongest').textContent=w.length?'~'+Math.round(Math.max(...w.map(e=>(Date.now()-new Date(e.submittedAt).getTime())/60000)))+' min':'-'}
 const LBL={waiting:'Waiting',called:'Called','in-treatment':'In session',completed:'Completed','no-show':'No-show'};
@@ -78,7 +81,7 @@ on('data-complete','done',()=>({status:'completed',completedAt:new Date().toISOS
 on('data-noshow','ns',()=>({status:'no-show'}),'Marked no-show');
 on('data-reopen','ro',()=>({status:'waiting'}),'Returned to queue');
 }
-async function upd(t,ch,msg){try{await updateDoc(doc(db,'queue',String(t)),ch);toast(msg)}catch(e){console.error(e);toast('Update failed. Try again.')}}
+async function upd(t,ch,msg){try{const b=writeBatch(db);b.update(doc(db,'queue',String(t)),ch);b.update(doc(db,'board',String(t)),{status:ch.status});await b.commit();toast(msg)}catch(e){console.error(e);toast('Update failed. Try again.')}}
 </script>
 </body>
 </html>

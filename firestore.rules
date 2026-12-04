@@ -2,18 +2,68 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Queue entries: anyone with the link can create/read/update.
-    // This is intentionally open (no login system for a walk-up event),
-    // but scoped tightly to just these two collections.
+    // Staff are users who sign in with Firebase Auth AND have a document at staff/{their uid}.
+    // Create staff docs by hand in the Firebase console. Clients can never write to staff.
+    function isStaff() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+
+    // The ticket counter as it will be after the current transaction commits.
+    function counterAfter() {
+      return getAfter(/databases/$(database)/documents/meta/counter).data.value;
+    }
+
+    // Full intake record (contains personal information). Created by athletes, read only by staff.
+    function validEntry(d) {
+      return d.keys().hasOnly(['ticket','name','phone','team','area','pain','notes','priority','status','submittedAt','consentText','consentAcceptedAt'])
+        && d.keys().hasAll(['ticket','name','phone','area','priority','status','submittedAt','consentText','consentAcceptedAt'])
+        && d.ticket is int
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 100
+        && d.phone is string && d.phone.size() >= 7 && d.phone.size() <= 30
+        && (d.team == null || (d.team is string && d.team.size() <= 100))
+        && d.area is list && d.area.size() > 0 && d.area.size() <= 10
+        && (d.pain == null || (d.pain is string && d.pain in ['1','2','3','4','5']))
+        && (d.notes == null || (d.notes is string && d.notes.size() <= 500))
+        && d.priority is bool
+        && d.status == 'waiting'
+        && d.submittedAt is string && d.submittedAt.size() <= 40
+        && d.consentText is string && d.consentText.size() <= 2000
+        && d.consentAcceptedAt is string && d.consentAcceptedAt.size() <= 40;
+    }
+
+    // Private: full intake records. No public read, update or delete.
     match /queue/{ticketId} {
-      allow read, write: if true;
+      allow read, update, delete: if isStaff();
+      allow create: if validEntry(request.resource.data)
+        && request.resource.data.ticket == counterAfter()
+        && int(ticketId) == request.resource.data.ticket;
     }
 
-    match /meta/{docId} {
-      allow read, write: if true;
+    // Public: no personal information, just what the athlete status page needs.
+    match /board/{ticketId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['ticket','status','urgent','submittedAt'])
+        && request.resource.data.keys().hasAll(['ticket','status','urgent','submittedAt'])
+        && request.resource.data.ticket is int
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.urgent is bool
+        && request.resource.data.submittedAt is string && request.resource.data.submittedAt.size() <= 40
+        && request.resource.data.ticket == counterAfter()
+        && int(ticketId) == request.resource.data.ticket;
+      allow update, delete: if isStaff();
     }
 
-    // Everything else is locked down by default.
+    // Ticket counter: anyone can only count up by exactly one. Staff can reset it between events.
+    match /meta/counter {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['value']) && request.resource.data.value == 1;
+      allow update: if request.resource.data.keys().hasOnly(['value'])
+        && request.resource.data.value == resource.data.value + 1;
+      allow write: if isStaff();
+    }
+
+    // Everything else is locked down.
     match /{document=**} {
       allow read, write: if false;
     }

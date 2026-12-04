@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#2d1e17">
 <title>Your Status | Stride Kinetics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,23 +22,21 @@
 import { db } from './firebase-config.js';
 import { doc, onSnapshot, collection, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const params=new URLSearchParams(location.search),ticket=parseInt(params.get('ticket'),10),content=document.getElementById('content');
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let latest=null;
 function renderError(){content.innerHTML='<div class="panel"><h1 style="font-size:40px">No ticket found</h1><p class="ss">We couldn&rsquo;t find a check-in for this link. If you haven&rsquo;t checked in yet, use the QR code at the booth to get started.</p><a class="btn hl" href="checkin.html" style="background:var(--acc)">Go to check-in</a></div>'}
 if(!ticket||isNaN(ticket)){renderError()}else{
-onSnapshot(doc(db,'queue',String(ticket)),s=>{if(!s.exists()){renderError();return}latest=s.data();go()},e=>{console.error(e);renderError()});
-onSnapshot(query(collection(db,'queue'),where('status','==','waiting')),s=>{window.__w=s;go()},e=>console.error(e));}
+onSnapshot(doc(db,'board',String(ticket)),s=>{if(!s.exists()){renderError();return}latest=s.data();go()},e=>{console.error(e);renderError()});
+onSnapshot(query(collection(db,'board'),where('status','==','waiting')),s=>{window.__w=s;go()},e=>console.error(e));}
 function go(){if(!latest)return;let pos=null;if(latest.status==='waiting'){pos=1;const s=window.__w;if(s)s.forEach(d=>{const o=d.data();if(o.ticket!==latest.ticket&&o.ticket<latest.ticket)pos++})}render(latest,pos)}
 const mins=iso=>'~'+Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000));
 function render(e,pos){let cls='',line='',sub='',extra='';
-if(e.priority&&e.status!=='completed'){cls='urgent';line='Please come to the booth now';sub='Don’t wait for your ticket to be called. A possible head injury needs attention right away.'}
+if(e.urgent&&e.status!=='completed'){cls='urgent';line='Please come to the booth now';sub='Don’t wait for your ticket to be called. A possible head injury needs attention right away.'}
 else if(e.status==='waiting'){line=pos===1?'You’re next in line':pos+' people ahead of you';sub='Keep your phone handy. This page updates on its own, so feel free to head back to the field.';extra='<div class="pos"><div><div class="n">'+(pos??'-')+'</div><div class="l">Ahead of you</div></div><div><div class="n">'+mins(e.submittedAt)+'</div><div class="l">Min waiting</div></div></div>'}
 else if(e.status==='called'){cls='called';line='You’re up!';sub='Head to the Stride Kinetics booth now and check in with staff.'}
 else if(e.status==='in-treatment'){line='You’re being seen';sub='A kinesiologist is working with you at the booth.'}
 else if(e.status==='completed'){line='All done. Thanks for coming!';sub='Enjoy the rest of the tournament.'}
 else if(e.status==='no-show'){line='We tried to call you';sub='Looks like we missed you. Head to the booth and check in with staff to get back in the queue.'}
-const area=Array.isArray(e.area)?e.area.join(', '):e.area;
-content.innerHTML='<div class="panel '+cls+'"><div class="tl">Your ticket</div><div class="tn">#'+String(e.ticket).padStart(2,'0')+'</div><div class="sl">'+line+'</div><div class="ss">'+sub+'</div>'+extra+'</div><div class="below"><p>'+esc((e.name||'').split(' ')[0])+' · '+esc(area)+(e.team?' · '+esc(e.team):'')+'</p></div>'+((e.status==='waiting'||e.status==='called')?'<div class="live"><i></i>Updating automatically</div>':'')}
+content.innerHTML='<div class="panel '+cls+'"><div class="tl">Your ticket</div><div class="tn">#'+String(e.ticket).padStart(2,'0')+'</div><div class="sl">'+line+'</div><div class="ss">'+sub+'</div>'+extra+'</div>'+((e.status==='waiting'||e.status==='called')?'<div class="live"><i></i>Updating automatically</div>':'')}
 </script>
 </body>
 </html>

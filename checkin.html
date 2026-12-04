@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#2d1e17">
 <title>Check In | Stride Kinetics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,7 +76,7 @@
 
 <script type="module">
 import { db } from './firebase-config.js';
-import { doc, runTransaction, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=id=>document.getElementById(id);
 const ov=$('ov'),opener=$('consentViewBtn');
 const openM=()=>{ov.classList.add('show');$('mx').focus()};
@@ -95,9 +96,13 @@ const btn=$('submitBtn');btn.disabled=true;$('load').classList.add('show');
 const entry0={name:$('name').value.trim(),phone:$('phone').value.trim(),team:$('team').value.trim(),notes:$('notes').value.trim()};
 try{
 const ref=doc(db,'meta','counter');
-const t=await runTransaction(db,async tx=>{const s=await tx.get(ref);const nx=s.exists()?(s.data().value||0)+1:1;tx.set(ref,{value:nx});return nx});
 const now=new Date().toISOString();
-await setDoc(doc(db,'queue',String(t)),{ticket:t,name:entry0.name,phone:entry0.phone,team:entry0.team||null,area:areas,pain:pain||null,notes:entry0.notes||null,priority:areas.includes('Head / Possible Concussion'),status:'waiting',submittedAt:now,consentText:CONSENT_TEXT,consentAcceptedAt:now});
+const urgent=areas.includes('Head / Possible Concussion');
+/* One transaction writes the counter, the private record (staff only) and the public board entry (no personal info). */
+const t=await runTransaction(db,async tx=>{const s=await tx.get(ref);const nx=s.exists()?(s.data().value||0)+1:1;tx.set(ref,{value:nx});
+tx.set(doc(db,'queue',String(nx)),{ticket:nx,name:entry0.name,phone:entry0.phone,team:entry0.team||null,area:areas,pain:pain||null,notes:entry0.notes||null,priority:urgent,status:'waiting',submittedAt:now,consentText:CONSENT_TEXT,consentAcceptedAt:now});
+tx.set(doc(db,'board',String(nx)),{ticket:nx,status:'waiting',urgent:urgent,submittedAt:now});
+return nx});
 location.href='status.html?ticket='+t;return;
 }catch(err){console.error(err);$('banner').classList.add('show');$('banner').scrollIntoView({block:'center'})}
 finally{btn.disabled=false;$('load').classList.remove('show')}});
