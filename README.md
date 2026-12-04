@@ -1,29 +1,24 @@
-# Stride Kinetics website - v2
+# Stride Kinetics website
 
-Static site. No build step. Drop all files in the repo root and enable GitHub Pages (branch: main, folder: /root).
+Static site, no build step. Put all files in the repo root and enable GitHub Pages (branch main, folder root).
 
-## Files in this delivery
-- index.html, team-care.html, stride-tribe.html, about.html, contact.html
-- css/style.css, js/main.js
-- CNAME (resolverehab.ca for now, change it when the new domain is confirmed)
+## Pages
+index, team-care, stride-tribe, about, contact. No prices anywhere (pricing is discussed on the discovery call).
 
-## Changes in v2 (Dec 3, Faraz)
-- ALL pricing removed from the site. No dollar figures anywhere. pricing.html deleted, Pricing removed from nav and footer.
-- Team Care is now presented as one Team Care Package. Pricing is discussed on the discovery call.
-- Added: FAQ (5 objections), Sample findings report placeholder, sport blurbs (track and field, soccer), Book a call CTA at the end of major sections, respond within one business day line.
-- Testimonials: single placeholder slot on Home, no invented quotes.
-- About: real Faraz photo placeholder, positioning quote updated to functional mobility.
-- SEO: Home title is Stride Kinetics - Sports Team Kinesiology, Surrey BC.
+## Event tools (noindex, not linked from the site)
+- checkin.html: athlete intake, writes to Firestore
+- status.html?ticket=N: live queue position for the athlete
+- dashboard.html: staff queue (PIN gate)
+- firebase-config.js, firestore.rules: unchanged from the old project
 
-## Placeholders still to replace (search TO SUPPLY / TO BE CONFIRMED)
-- [CONTACT EMAIL], [CONTACT PHONE], [INSTAGRAM], [SOCIAL LINKS]
-- [JOIN MECHANISM] (stride-tribe.html)
-- [FIRST TESTIMONIAL] (index.html)
-- [SAMPLE FINDINGS REPORT] (team-care.html) - sample file was not in the project, do not invent data
-- [REAL PHOTO OF FARAZ] (about.html)
-- [FORM HANDLER] (contact.html)
-- Stock photo blocks (.ph) for athlete action shots
-- Logo: text wordmark for now
+## Before the next event
+- Change STAFF_PIN in dashboard.html. It is visible in the page source, so it is a soft lock only.
+- firestore.rules is open read/write to anyone with the link (queue and meta). Tighten it or move to a new Firebase project before heavy use.
+- Replace [LEGAL ENTITY NAME - TO CONFIRM] in checkin.html (modal and CONSENT_TEXT) after Faraz confirms the entity and the consent wording.
 
-## Do NOT include in this repo
-checkin.html, status.html, dashboard.html, firebase-config.js, firestore.rules - old Resolve Rehab system files, private archive only.
+## Placeholders (search "TO SUPPLY" and "TO BE CONFIRMED")
+Email, phone, Instagram and social links, Tribe join method, testimonial quotes and names, form handler, Faraz photo, other photos, logo.
+Photos: swap each .ph block for an img (see the comment above the hero).
+
+## Domain
+CNAME still points at the old domain. Replace it with the new domain when ready. No page content hardcodes a domain.
