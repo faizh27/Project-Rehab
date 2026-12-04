@@ -21,4 +21,4 @@ Email, phone, Instagram and social links, Tribe join method, testimonial quotes 
 Photos: swap each .ph block for an img (see the comment above the hero).
 
 ## Domain
-CNAME still points at the old domain. Replace it with the new domain when ready. No page content hardcodes a domain.
+CNAME points at stridekinetics.ca. No page content hardcodes a domain.
