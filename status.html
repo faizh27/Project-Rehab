@@ -1,270 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Resolve Rehab — Your Status</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2d1e17">
+<title>Your Status | Stride Kinetics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --ink:#1B2A28; --ink-soft:#43574F;
-    --stone:#E9E4D6; --white:#FBFAF6;
-    --forest:#2F5D50; --forest-dark:#213F37;
-    --gold:#B4842E; --gold-light:#D9AE6C;
-    --alert:#A8442E; --alert-bg:#F3E2DC;
-    --line:rgba(27,42,40,0.14);
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0; background:var(--stone); color:var(--ink);
-    font-family:'Source Sans 3', sans-serif; min-height:100vh;
-    display:flex; align-items:flex-start; justify-content:center; padding:32px 20px 40px;
-  }
-  h1,h2{font-family:'Big Shoulders Display', sans-serif; font-weight:800; text-transform:uppercase; letter-spacing:0.01em; line-height:0.96; margin:0;}
-  .card{max-width:420px; width:100%;}
-  .eyebrow{
-    font-family:'JetBrains Mono', monospace; font-size:0.7rem; letter-spacing:0.12em;
-    text-transform:uppercase; color:var(--forest); display:block; text-align:center; margin-bottom:10px;
-  }
-  .status-panel{
-    background:var(--forest-dark); color:var(--white); border-radius:5px;
-    padding:36px 28px; text-align:center; transition:background .3s ease;
-  }
-  .status-panel.called{background:var(--gold); }
-  .status-panel.treatment{background:var(--forest);}
-  .status-panel.completed{background:var(--forest-dark);}
-  .status-panel.urgent{background:var(--alert);}
-
-  .tk-label{font-family:'JetBrains Mono', monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:rgba(251,250,246,0.7);}
-  .tk-num{font-family:'Big Shoulders Display', sans-serif; font-weight:800; font-size:3.6rem; line-height:1; margin:6px 0 10px;}
-  .status-line{font-size:1.15rem; font-weight:600;}
-  .status-sub{margin-top:8px; font-size:0.92rem; color:rgba(251,250,246,0.85); line-height:1.5;}
-
-  .pos-row{display:flex; justify-content:center; gap:26px; margin-top:22px;}
-  .pos-item .n{font-family:'Big Shoulders Display', sans-serif; font-weight:800; font-size:1.8rem;}
-  .pos-item .l{font-family:'JetBrains Mono', monospace; font-size:0.65rem; letter-spacing:0.05em; text-transform:uppercase; color:var(--ink-soft); margin-top:2px;}
-
-  .below{margin-top:22px; text-align:center;}
-  .below p{color:var(--ink-soft); font-size:0.92rem; line-height:1.55;}
-
-  .refresh-note{
-    display:flex; align-items:center; justify-content:center; gap:6px; margin-top:20px;
-    font-family:'JetBrains Mono', monospace; font-size:0.68rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.04em;
-  }
-  .refresh-note .dot{width:6px; height:6px; border-radius:50%; background:var(--forest); animation:pulse 1.6s ease-in-out infinite;}
-  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:0.3;}}
-
-  .error-state{text-align:center;}
-  .error-state h1{font-size:1.6rem;}
-  .error-state p{margin-top:12px; color:var(--ink-soft); font-size:0.96rem; line-height:1.55;}
-  .home-link{
-    display:inline-block; margin-top:20px; padding:12px 22px; background:var(--forest); color:var(--white);
-    border-radius:3px; font-family:'JetBrains Mono', monospace; font-size:0.75rem; letter-spacing:0.05em;
-    text-transform:uppercase; text-decoration:none;
-  }
-
-  .specialists{margin-top:22px; display:none;}
-  .specialists .sp-eyebrow{
-    font-family:'JetBrains Mono', monospace; font-size:0.66rem; letter-spacing:0.1em; text-transform:uppercase;
-    color:var(--ink-soft); display:block; text-align:center; margin-bottom:12px;
-  }
-  .sp-grid{display:grid; grid-template-columns:1fr 1fr; gap:9px;}
-  .sp-card{
-    display:flex; align-items:center; gap:10px; background:var(--white); border:1px solid var(--line);
-    border-radius:6px; padding:10px 12px; text-decoration:none; color:inherit; transition:border-color .15s ease;
-  }
-  .sp-card:active{border-color:var(--gold);}
-  .sp-avatar{
-    width:38px; height:38px; border-radius:50%; flex-shrink:0; background:var(--forest);
-    color:var(--white); display:flex; align-items:center; justify-content:center;
-    font-family:'Big Shoulders Display', sans-serif; font-weight:800; font-size:0.82rem;
-  }
-  .sp-info{min-width:0;}
-  .sp-name{font-weight:700; font-size:0.78rem; line-height:1.22; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .sp-role{font-family:'JetBrains Mono', monospace; font-size:0.58rem; letter-spacing:0.03em; text-transform:uppercase; color:var(--gold); margin-top:2px;}
-
-  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/tool.css">
 </head>
 <body>
-
-<div class="card" id="card">
-  <span class="eyebrow">Resolve Rehab · Tournament Check-In</span>
-  <div id="content">
-    <div class="status-panel">
-      <div class="tk-label">Loading your status...</div>
-    </div>
-  </div>
-
-  <div class="specialists" id="specialistsPromo">
-    <span class="sp-eyebrow">While You Wait — Meet The Team</span>
-    <div class="sp-grid">
-      <a class="sp-card" href="https://prosperhealth.ca/faraz-hassany" target="_blank" rel="noopener">
-        <div class="sp-avatar">FH</div>
-        <div class="sp-info">
-          <div class="sp-name">Faraz Hassany</div>
-          <div class="sp-role">R.Kin</div>
-        </div>
-      </a>
-      <a class="sp-card" href="https://linktr.ee/drsimranhayer" target="_blank" rel="noopener">
-        <div class="sp-avatar">SH</div>
-        <div class="sp-info">
-          <div class="sp-name">Dr. Simran Hayer</div>
-          <div class="sp-role">Chiropractor</div>
-        </div>
-      </a>
-      <a class="sp-card" href="https://performanceandrehabhub.com/index#home" target="_blank" rel="noopener">
-        <div class="sp-avatar">MW</div>
-        <div class="sp-info">
-          <div class="sp-name">Munir Wahedi</div>
-          <div class="sp-role">R.Kin</div>
-        </div>
-      </a>
-      <a class="sp-card" href="https://prosperhealth.ca/richard-hua" target="_blank" rel="noopener">
-        <div class="sp-avatar">RH</div>
-        <div class="sp-info">
-          <div class="sp-name">Richard Hua</div>
-          <div class="sp-role">RMT</div>
-        </div>
-      </a>
-      <a class="sp-card" href="https://prosperhealth.ca/gurneet-combow" target="_blank" rel="noopener">
-        <div class="sp-avatar">GC</div>
-        <div class="sp-info">
-          <div class="sp-name">Gurneet Combow</div>
-          <div class="sp-role">RMT</div>
-        </div>
-      </a>
-      <a class="sp-card" href="https://prosperhealth.ca/daiya-sabharwal" target="_blank" rel="noopener">
-        <div class="sp-avatar">DS</div>
-        <div class="sp-info">
-          <div class="sp-name">Daiya Sabharwal</div>
-          <div class="sp-role">RMT</div>
-        </div>
-      </a>
-    </div>
-  </div>
-</div>
-
+<div class="tb"><div class="logo">STRIDE <b>KINETICS</b></div><div class="tag">Event check-in</div></div>
+<main class="wrap">
+<span class="eyebrow" style="text-align:center">Your queue status</span>
+<div id="content" aria-live="polite"><div class="panel"><div class="tl">Loading your status...</div></div></div>
+</main>
 <script type="module">
-  import { db } from './firebase-config.js';
-  import {
-    doc, onSnapshot, collection, query, where
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  const params = new URLSearchParams(window.location.search);
-  const ticket = parseInt(params.get('ticket'), 10);
-  const content = document.getElementById('content');
-
-  let latestEntry = null;
-
-  function renderError(){
-    content.innerHTML = `
-      <div class="status-panel error-state">
-        <h1>No Ticket Found</h1>
-        <p>We couldn't find a check-in for this link. If you haven't checked in yet, use the QR code at the booth to get started.</p>
-        <a class="home-link" href="checkin.html">Go to Check-In</a>
-      </div>
-    `;
-    document.getElementById('specialistsPromo').style.display = 'none';
-  }
-
-  if(!ticket || isNaN(ticket)){
-    renderError();
-  } else {
-    onSnapshot(doc(db, 'queue', String(ticket)), (snap)=>{
-      if(!snap.exists()){ renderError(); return; }
-      latestEntry = snap.data();
-      recomputeAndRender();
-    }, (err)=>{ console.error(err); renderError(); });
-
-    const waitingQuery = query(collection(db, 'queue'), where('status', '==', 'waiting'));
-    onSnapshot(waitingQuery, (snap)=>{
-      window.__waitingSnapshot = snap;
-      recomputeAndRender();
-    }, (err)=>{ console.error(err); });
-  }
-
-  function recomputeAndRender(){
-    if(!latestEntry) return;
-    let position = null;
-    if(latestEntry.status === 'waiting'){
-      position = 1;
-      const snap = window.__waitingSnapshot;
-      if(snap){
-        snap.forEach(d=>{
-          const other = d.data();
-          if(other.ticket !== latestEntry.ticket && other.ticket < latestEntry.ticket) position++;
-        });
-      }
-    }
-    render(latestEntry, position);
-  }
-
-  function minsSince(iso){
-    return '~' + Math.max(0, Math.round((Date.now() - new Date(iso).getTime())/60000));
-  }
-
-  function render(entry, position){
-    let panelClass = '';
-    let statusLine = '';
-    let statusSub = '';
-    let extraRow = '';
-
-    if(entry.priority && entry.status !== 'completed'){
-      panelClass = 'urgent';
-      statusLine = "Please come to the booth now";
-      statusSub = "Don't wait for your ticket to be called — a possible head injury needs attention right away.";
-    } else if(entry.status === 'waiting'){
-      panelClass = '';
-      statusLine = position === 1 ? "You're next in line" : `${position} ${position===1?'person':'people'} ahead of you`;
-      statusSub = "Keep your phone handy. This page updates on its own, so feel free to head back to the field.";
-      extraRow = `
-        <div class="pos-row">
-          <div class="pos-item"><div class="n">${position ?? '—'}</div><div class="l">Ahead of you</div></div>
-          <div class="pos-item"><div class="n">${minsSince(entry.submittedAt)}</div><div class="l">Min waiting</div></div>
-        </div>
-      `;
-    } else if(entry.status === 'called'){
-      panelClass = 'called';
-      statusLine = "You're up!";
-      statusSub = "Head to the Resolve Rehab booth now and check in with staff.";
-    } else if(entry.status === 'in-treatment'){
-      panelClass = 'treatment';
-      statusLine = "You're being seen";
-      statusSub = "A kinesiologist is currently working with you at the booth.";
-    } else if(entry.status === 'completed'){
-      panelClass = 'completed';
-      statusLine = "All done — thanks for coming!";
-      statusSub = "Hope you're feeling better. Enjoy the rest of the tournament.";
-    } else if(entry.status === 'no-show'){
-      panelClass = '';
-      statusLine = "We tried to call you";
-      statusSub = "Looks like we missed you. Head to the booth and check in with staff to get back in the queue.";
-    }
-
-    const displayArea = Array.isArray(entry.area) ? entry.area.join(', ') : entry.area;
-
-    content.innerHTML = `
-      <div class="status-panel ${panelClass}">
-        <div class="tk-label">Your Ticket</div>
-        <div class="tk-num">#${String(entry.ticket).padStart(2,'0')}</div>
-        <div class="status-line">${statusLine}</div>
-        <div class="status-sub">${statusSub}</div>
-        ${extraRow}
-      </div>
-      <div class="below">
-        <p>${entry.name.split(' ')[0]} · ${displayArea}${entry.team ? ' · '+entry.team : ''}</p>
-      </div>
-      ${entry.status==='waiting' || entry.status==='called' ? `
-        <div class="refresh-note"><span class="dot"></span>Updating automatically</div>
-      ` : ''}
-    `;
-
-    const showSpecialists = entry.status === 'waiting' && !entry.priority;
-    document.getElementById('specialistsPromo').style.display = showSpecialists ? 'block' : 'none';
-  }
+import { db } from './firebase-config.js';
+import { doc, onSnapshot, collection, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const params=new URLSearchParams(location.search),ticket=parseInt(params.get('ticket'),10),content=document.getElementById('content');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let latest=null;
+function renderError(){content.innerHTML='<div class="panel"><h1 style="font-size:40px">No ticket found</h1><p class="ss">We couldn&rsquo;t find a check-in for this link. If you haven&rsquo;t checked in yet, use the QR code at the booth to get started.</p><a class="btn hl" href="checkin.html" style="background:var(--acc)">Go to check-in</a></div>'}
+if(!ticket||isNaN(ticket)){renderError()}else{
+onSnapshot(doc(db,'queue',String(ticket)),s=>{if(!s.exists()){renderError();return}latest=s.data();go()},e=>{console.error(e);renderError()});
+onSnapshot(query(collection(db,'queue'),where('status','==','waiting')),s=>{window.__w=s;go()},e=>console.error(e));}
+function go(){if(!latest)return;let pos=null;if(latest.status==='waiting'){pos=1;const s=window.__w;if(s)s.forEach(d=>{const o=d.data();if(o.ticket!==latest.ticket&&o.ticket<latest.ticket)pos++})}render(latest,pos)}
+const mins=iso=>'~'+Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000));
+function render(e,pos){let cls='',line='',sub='',extra='';
+if(e.priority&&e.status!=='completed'){cls='urgent';line='Please come to the booth now';sub='Don’t wait for your ticket to be called. A possible head injury needs attention right away.'}
+else if(e.status==='waiting'){line=pos===1?'You’re next in line':pos+' people ahead of you';sub='Keep your phone handy. This page updates on its own, so feel free to head back to the field.';extra='<div class="pos"><div><div class="n">'+(pos??'-')+'</div><div class="l">Ahead of you</div></div><div><div class="n">'+mins(e.submittedAt)+'</div><div class="l">Min waiting</div></div></div>'}
+else if(e.status==='called'){cls='called';line='You’re up!';sub='Head to the Stride Kinetics booth now and check in with staff.'}
+else if(e.status==='in-treatment'){line='You’re being seen';sub='A kinesiologist is working with you at the booth.'}
+else if(e.status==='completed'){line='All done. Thanks for coming!';sub='Enjoy the rest of the tournament.'}
+else if(e.status==='no-show'){line='We tried to call you';sub='Looks like we missed you. Head to the booth and check in with staff to get back in the queue.'}
+const area=Array.isArray(e.area)?e.area.join(', '):e.area;
+content.innerHTML='<div class="panel '+cls+'"><div class="tl">Your ticket</div><div class="tn">#'+String(e.ticket).padStart(2,'0')+'</div><div class="sl">'+line+'</div><div class="ss">'+sub+'</div>'+extra+'</div><div class="below"><p>'+esc((e.name||'').split(' ')[0])+' · '+esc(area)+(e.team?' · '+esc(e.team):'')+'</p></div>'+((e.status==='waiting'||e.status==='called')?'<div class="live"><i></i>Updating automatically</div>':'')}
 </script>
-
 </body>
 </html>

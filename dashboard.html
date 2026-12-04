@@ -1,428 +1,84 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Resolve Rehab — Staff Dashboard</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2d1e17">
+<title>Staff Dashboard | Stride Kinetics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --ink:#1B2A28; --ink-soft:#43574F;
-    --stone:#E9E4D6; --mist:#DCE3DD; --white:#FBFAF6;
-    --forest:#2F5D50; --forest-dark:#213F37;
-    --gold:#B4842E; --gold-light:#D9AE6C;
-    --alert:#A8442E; --alert-bg:#F3E2DC;
-    --line:rgba(27,42,40,0.14);
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0; background:var(--stone); color:var(--ink);
-    font-family:'Source Sans 3', sans-serif; min-height:100vh; padding-bottom:60px;
-  }
-  h1,h2,h3{font-family:'Big Shoulders Display', sans-serif; font-weight:800; text-transform:uppercase; letter-spacing:0.01em; line-height:0.96; margin:0;}
-  .mono{font-family:'JetBrains Mono', monospace;}
-
-  /* ---- PIN gate ---- */
-  #pinGate{
-    position:fixed; inset:0; background:var(--forest-dark); z-index:200;
-    display:flex; align-items:center; justify-content:center; padding:20px;
-  }
-  .pin-card{background:var(--white); border-radius:4px; padding:36px 32px; max-width:340px; width:100%; text-align:center;}
-  .pin-card h2{font-size:1.4rem; color:var(--ink);}
-  .pin-card p{margin-top:8px; color:var(--ink-soft); font-size:0.9rem;}
-  .pin-input{
-    width:100%; margin-top:20px; padding:14px; font-size:1.4rem; text-align:center;
-    letter-spacing:0.4em; border:1.5px solid var(--line); border-radius:3px; font-family:'JetBrains Mono', monospace;
-  }
-  .pin-input:focus{outline:2px solid var(--gold); border-color:var(--gold);}
-  .pin-btn{
-    width:100%; margin-top:14px; padding:13px; border:none; border-radius:3px;
-    background:var(--forest); color:var(--white); font-family:'JetBrains Mono', monospace;
-    font-size:0.78rem; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer;
-  }
-  .pin-err{color:var(--alert); font-size:0.82rem; margin-top:10px; display:none;}
-  .pin-err.show{display:block;}
-
-  /* ---- Top bar ---- */
-  .topbar{background:var(--forest-dark); color:var(--white); padding:16px 22px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;}
-  .topbar .name{font-size:1.3rem;}
-  .topbar .tag{font-family:'JetBrains Mono', monospace; font-size:0.68rem; letter-spacing:0.08em; color:var(--gold-light); text-transform:uppercase;}
-  .live-dot{display:inline-flex; align-items:center; gap:6px; font-family:'JetBrains Mono', monospace; font-size:0.7rem; color:rgba(251,250,246,0.75); text-transform:uppercase; letter-spacing:0.06em;}
-  .live-dot .dot{width:7px; height:7px; border-radius:50%; background:#7FBF8C; animation:pulse 1.6s ease-in-out infinite;}
-  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:0.3;}}
-
-  .wrap{max-width:1080px; margin:0 auto; padding:26px 20px;}
-
-  /* ---- Summary tiles ---- */
-  .summary-row{display:grid; grid-template-columns:repeat(4,1fr); gap:2px; background:var(--line); border-radius:4px; overflow:hidden; margin-bottom:26px;}
-  @media (max-width:700px){ .summary-row{grid-template-columns:repeat(2,1fr);} }
-  .summary-tile{background:var(--white); padding:18px 20px;}
-  .summary-tile .num{font-family:'Big Shoulders Display', sans-serif; font-weight:800; font-size:2.2rem; color:var(--forest); line-height:1;}
-  .summary-tile .lbl{margin-top:4px; font-family:'JetBrains Mono', monospace; font-size:0.68rem; letter-spacing:0.04em; text-transform:uppercase; color:var(--ink-soft);}
-
-  /* ---- Queue list ---- */
-  .section-title{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
-  .section-title h2{font-size:1.3rem;}
-  .tabs{display:flex; gap:4px; margin-bottom:16px; border-bottom:1px solid var(--line);}
-  .tab-btn{
-    padding:10px 16px; background:none; border:none; cursor:pointer;
-    font-family:'JetBrains Mono', monospace; font-size:0.75rem; letter-spacing:0.05em;
-    text-transform:uppercase; color:var(--ink-soft); border-bottom:2px solid transparent; margin-bottom:-1px;
-  }
-  .tab-btn.active{color:var(--ink); border-bottom-color:var(--gold);}
-
-  .queue-card{
-    background:var(--white); border:1px solid var(--line); border-radius:4px;
-    padding:18px 20px; margin-bottom:12px; display:grid; grid-template-columns:1fr auto; gap:16px; align-items:center;
-  }
-  .queue-card.urgent{border-color:var(--alert); background:var(--alert-bg);}
-  @media (max-width:640px){ .queue-card{grid-template-columns:1fr;} }
-
-  .qc-main{min-width:0;}
-  .qc-top{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;}
-  .qc-ticket{font-family:'Big Shoulders Display', sans-serif; font-weight:800; font-size:1.5rem; color:var(--forest);}
-  .qc-name{font-size:1.15rem; font-weight:700;}
-  .qc-team{font-size:0.85rem; color:var(--ink-soft);}
-  .qc-badges{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
-  .badge{
-    font-family:'JetBrains Mono', monospace; font-size:0.66rem; letter-spacing:0.04em;
-    text-transform:uppercase; padding:4px 10px; border-radius:100px; background:var(--mist); color:var(--ink-soft);
-  }
-  .badge.pain{background:#EFE2C9; color:#8A6318;}
-  .badge.urgent-badge{background:var(--alert); color:var(--white);}
-  .badge.status-waiting{background:var(--mist); color:var(--ink-soft);}
-  .badge.status-called{background:#EFE2C9; color:#8A6318;}
-  .badge.status-treatment{background:#D6E5DA; color:var(--forest);}
-  .qc-notes{margin-top:8px; font-size:0.88rem; color:var(--ink-soft); font-style:italic;}
-  .qc-meta{margin-top:10px; display:flex; gap:16px; flex-wrap:wrap; font-family:'JetBrains Mono', monospace; font-size:0.75rem; color:var(--ink-soft);}
-  .qc-meta a{color:var(--forest);}
-  .qc-wait{font-weight:600;}
-
-  .qc-actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
-  .act-btn{
-    padding:10px 14px; border:none; border-radius:3px; cursor:pointer;
-    font-family:'JetBrains Mono', monospace; font-size:0.72rem; letter-spacing:0.04em; text-transform:uppercase;
-  }
-  .act-btn.primary{background:var(--forest); color:var(--white);}
-  .act-btn.primary:hover{background:var(--forest-dark);}
-  .act-btn.ghost{background:none; border:1px solid var(--line); color:var(--ink-soft);}
-  .act-btn.ghost:hover{border-color:var(--alert); color:var(--alert);}
-
-  .empty-state{
-    text-align:center; padding:50px 20px; color:var(--ink-soft); font-size:0.95rem;
-  }
-
-  .staff-notes{margin-top:12px; padding-top:12px; border-top:1px solid var(--line);}
-  .staff-notes label{
-    display:block; margin-bottom:6px; font-family:'JetBrains Mono', monospace; font-size:0.66rem;
-    letter-spacing:0.04em; text-transform:uppercase; color:var(--ink-soft);
-  }
-  .staff-notes textarea{
-    width:100%; min-height:54px; resize:vertical; border:1.5px solid var(--line); border-radius:3px;
-    padding:8px 10px; font-family:'Source Sans 3', sans-serif; font-size:0.86rem; color:var(--ink);
-    background:var(--stone); line-height:1.45;
-  }
-  .staff-notes textarea:focus{outline:none; border-color:var(--gold);}
-  .staff-notes .sn-status{
-    margin-top:4px; font-family:'JetBrains Mono', monospace; font-size:0.64rem; color:var(--ink-soft);
-    text-transform:uppercase; letter-spacing:0.04em; min-height:1em;
-  }
-  .staff-notes .sn-status.saved{color:var(--forest);}
-
-  .toast{
-    position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px);
-    background:var(--ink); color:var(--white); padding:12px 22px; border-radius:4px;
-    font-size:0.88rem; opacity:0; pointer-events:none; transition:all .25s ease; z-index:100;
-  }
-  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
-
-  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/tool.css">
 </head>
 <body>
+<div class="pin" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pin-c">
+<h2 id="pt">Staff access</h2><p style="color:var(--mut)">Enter the code from your event lead to open the queue dashboard.</p>
+<label for="pinInput" class="gl" style="position:absolute;left:-999px">Access code</label>
+<input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="----" autocomplete="off">
+<button class="btn" id="pinSubmit" type="button">Unlock dashboard</button>
+<div class="err" id="pinErr" role="alert">That code isn&rsquo;t right. Try again.</div></div></div>
 
-<div id="pinGate">
-  <div class="pin-card">
-    <h2>Staff Access</h2>
-    <p>Enter the code given by your event lead to open the queue dashboard.</p>
-    <input type="password" id="pinInput" class="pin-input" inputmode="numeric" maxlength="6" placeholder="••••">
-    <button class="pin-btn" id="pinSubmit">Unlock Dashboard</button>
-    <div class="pin-err" id="pinErr">That code isn't right — try again.</div>
-  </div>
-</div>
-
-<div class="topbar">
-  <div>
-    <div class="name">Resolve Rehab</div>
-    <div class="tag">Staff Dashboard</div>
-  </div>
-  <div class="live-dot"><span class="dot"></span>Live · updates every few seconds</div>
-</div>
-
-<div class="wrap">
-
-  <div class="summary-row">
-    <div class="summary-tile"><div class="num" id="sumWaiting">0</div><div class="lbl">Waiting</div></div>
-    <div class="summary-tile"><div class="num" id="sumTreatment">0</div><div class="lbl">In Treatment</div></div>
-    <div class="summary-tile"><div class="num" id="sumCompleted">0</div><div class="lbl">Completed Today</div></div>
-    <div class="summary-tile"><div class="num" id="sumLongest">—</div><div class="lbl">Longest Wait</div></div>
-  </div>
-
-  <div class="section-title">
-    <h2>Queue</h2>
-  </div>
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="active">Active</button>
-    <button class="tab-btn" data-tab="history">History</button>
-  </div>
-  <div id="queueList"></div>
-
-</div>
-
-<div class="toast" id="toast"></div>
+<div class="tb"><div><div class="logo">STRIDE <b>KINETICS</b></div><div class="tag">Staff dashboard</div></div>
+<div class="tag" style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:var(--acc);display:inline-block"></span>Live, updates every few seconds</div></div>
+<main class="wrap wide">
+<div class="sum"><div><div class="n" id="sumWaiting">0</div><div class="l">Waiting</div></div><div><div class="n" id="sumTreatment">0</div><div class="l">In session</div></div><div><div class="n" id="sumCompleted">0</div><div class="l">Completed today</div></div><div><div class="n" id="sumLongest">-</div><div class="l">Longest wait</div></div></div>
+<h2 style="font-size:40px;margin-bottom:14px">Queue</h2>
+<div class="tabs" role="tablist" aria-label="Queue view"><button role="tab" aria-selected="true" data-tab="active">Active</button><button role="tab" aria-selected="false" data-tab="history">History</button></div>
+<div id="queueList"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-  import { db } from './firebase-config.js';
-  import {
-    doc, updateDoc, onSnapshot, collection
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  /* ====== CHANGE THIS CODE BEFORE THE EVENT ====== */
-  const STAFF_PIN = "2026";
-  /* ================================================ */
-
-  document.getElementById('pinSubmit').addEventListener('click', checkPin);
-  document.getElementById('pinInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') checkPin(); });
-  function checkPin(){
-    const val = document.getElementById('pinInput').value.trim();
-    if(val === STAFF_PIN){
-      document.getElementById('pinGate').style.display = 'none';
-      startListening();
-    } else {
-      document.getElementById('pinErr').classList.add('show');
-    }
-  }
-
-  let activeTab = 'active';
-
-  const toastEl = document.getElementById('toast');
-  function toast(msg){
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    setTimeout(()=>toastEl.classList.remove('show'), 2200);
-  }
-
-  document.querySelectorAll('.tab-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-      btn.classList.add('active');
-      activeTab = btn.dataset.tab;
-      renderFromCache();
-    });
-  });
-
-  let cachedEntries = [];
-
-  function listenToQueue(){
-    onSnapshot(collection(db, 'queue'), (snap)=>{
-      cachedEntries = snap.docs.map(d=>d.data());
-      renderAll();
-    }, (err)=>console.error('Queue listener failed', err));
-  }
-
-  function timeSince(iso){
-    const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime())/60000));
-    return '~' + mins + ' min';
-  }
-
-  function renderAll(){
-    renderSummary();
-    renderFromCache();
-  }
-
-  function renderSummary(){
-    const waiting = cachedEntries.filter(e=>e.status==='waiting');
-    const treatment = cachedEntries.filter(e=>e.status==='in-treatment');
-    const completed = cachedEntries.filter(e=>e.status==='completed');
-    document.getElementById('sumWaiting').textContent = waiting.length;
-    document.getElementById('sumTreatment').textContent = treatment.length;
-    document.getElementById('sumCompleted').textContent = completed.length;
-    if(waiting.length){
-      const longest = Math.max(...waiting.map(e=> (Date.now()-new Date(e.submittedAt).getTime())/60000 ));
-      document.getElementById('sumLongest').textContent = '~' + Math.round(longest) + ' min';
-    } else {
-      document.getElementById('sumLongest').textContent = '—';
-    }
-  }
-
-  function escapeHtml(str){
-    const d = document.createElement('div');
-    d.textContent = str || '';
-    return d.innerHTML;
-  }
-
-  function renderFromCache(){
-    const container = document.getElementById('queueList');
-
-    // Preserve focus/cursor in a staff-notes textarea if the re-render is happening while someone's typing
-    const active = document.activeElement;
-    let focusedTicket = null, selStart = null, selEnd = null;
-    if(active && active.dataset && active.dataset.staffNotes){
-      focusedTicket = active.dataset.staffNotes;
-      selStart = active.selectionStart;
-      selEnd = active.selectionEnd;
-    }
-
-    container.innerHTML = '';
-
-    let list;
-    if(activeTab === 'active'){
-      list = cachedEntries.filter(e => ['waiting','called','in-treatment'].includes(e.status));
-      list.sort((a,b)=>{
-        if(a.priority !== b.priority) return a.priority ? -1 : 1;
-        const order = {'in-treatment':0,'called':1,'waiting':2};
-        if(order[a.status] !== order[b.status]) return order[a.status]-order[b.status];
-        return a.ticket - b.ticket;
-      });
-    } else {
-      list = cachedEntries.filter(e => ['completed','no-show'].includes(e.status));
-      list.sort((a,b)=> b.ticket - a.ticket);
-    }
-
-    if(list.length === 0){
-      container.innerHTML = `<div class="empty-state">${activeTab==='active' ? 'No one in the queue right now.' : 'No history yet.'}</div>`;
-      return;
-    }
-
-    list.forEach(entry=>{
-      const card = document.createElement('div');
-      card.className = 'queue-card' + (entry.priority && entry.status!=='completed' && entry.status!=='no-show' ? ' urgent' : '');
-
-      const statusBadgeClass = entry.status==='waiting' ? 'status-waiting' : entry.status==='called' ? 'status-called' : entry.status==='in-treatment' ? 'status-treatment' : '';
-      const statusLabel = {waiting:'Waiting', called:'Called', 'in-treatment':'In Treatment', completed:'Completed', 'no-show':'No-Show'}[entry.status];
-
-      let actionsHtml = '';
-      if(entry.status === 'waiting'){
-        actionsHtml = `
-          <button class="act-btn primary" data-call="${entry.ticket}">Call Patient</button>
-          <button class="act-btn ghost" data-noshow="${entry.ticket}">No-Show</button>
-        `;
-      } else if(entry.status === 'called'){
-        actionsHtml = `
-          <button class="act-btn primary" data-start="${entry.ticket}">Start Treatment</button>
-          <button class="act-btn ghost" data-noshow="${entry.ticket}">No-Show</button>
-        `;
-      } else if(entry.status === 'in-treatment'){
-        actionsHtml = `<button class="act-btn primary" data-complete="${entry.ticket}">Complete</button>`;
-      } else {
-        actionsHtml = `<button class="act-btn ghost" data-reopen="${entry.ticket}">Reopen</button>`;
-      }
-
-      const areas = Array.isArray(entry.area) ? entry.area : [entry.area];
-      const areaBadges = areas
-        .filter(Boolean)
-        .map(area => {
-          if (area === 'Head / Possible Concussion') {
-            return '<span class="badge urgent-badge">Head / Concussion</span>';
-          }
-          return `<span class="badge">${escapeHtml(area)}</span>`;
-        })
-        .join(' ');
-
-      card.innerHTML = `
-        <div class="qc-main">
-          <div class="qc-top">
-            <span class="qc-ticket">#${entry.ticket}</span>
-            <span class="qc-name">${escapeHtml(entry.name)}</span>
-            ${entry.team ? `<span class="qc-team">${escapeHtml(entry.team)}</span>` : ''}
-          </div>
-          <div class="qc-badges">
-            ${areaBadges}
-            ${entry.pain ? `<span class="badge pain">Pain ${entry.pain}/5</span>` : ''}
-            <span class="badge ${statusBadgeClass}">${statusLabel}</span>
-          </div>
-          ${entry.notes ? `<div class="qc-notes">"${escapeHtml(entry.notes)}"</div>` : ''}
-          <div class="qc-meta">
-            <span class="qc-wait">${timeSince(entry.submittedAt)} ${entry.status==='completed'||entry.status==='no-show' ? 'total' : 'waiting'}</span>
-            <a href="tel:${entry.phone}">${escapeHtml(entry.phone)}</a>
-          </div>
-          ${activeTab === 'history' ? `
-            <div class="staff-notes">
-              <label for="sn-${entry.ticket}">Staff Notes</label>
-              <textarea id="sn-${entry.ticket}" data-staff-notes="${entry.ticket}" placeholder="Follow-up notes, referrals, anything for next time...">${escapeHtml(entry.staffNotes)}</textarea>
-              <div class="sn-status" id="sn-status-${entry.ticket}"></div>
-            </div>
-          ` : ''}
-        </div>
-        <div class="qc-actions">${actionsHtml}</div>
-      `;
-      container.appendChild(card);
-    });
-
-    if(activeTab === 'history'){
-      container.querySelectorAll('[data-staff-notes]').forEach(el=>{
-        const ticket = el.dataset.staffNotes;
-        const statusEl = document.getElementById('sn-status-' + ticket);
-        let timer = null;
-        el.addEventListener('input', ()=>{
-          statusEl.textContent = 'Editing…';
-          statusEl.className = 'sn-status';
-          clearTimeout(timer);
-          timer = setTimeout(async ()=>{
-            try{
-              await updateDoc(doc(db, 'queue', String(ticket)), { staffNotes: el.value });
-              statusEl.textContent = 'Saved';
-              statusEl.className = 'sn-status saved';
-            }catch(e){
-              console.error(e);
-              statusEl.textContent = 'Save failed';
-              statusEl.className = 'sn-status';
-            }
-          }, 800);
-        });
-      });
-
-      if(focusedTicket !== null){
-        const restored = document.getElementById('sn-' + focusedTicket);
-        if(restored){
-          restored.focus();
-          try{ restored.setSelectionRange(selStart, selEnd); }catch(e){}
-        }
-      }
-    }
-
-    container.querySelectorAll('[data-call]').forEach(btn=>{
-      btn.addEventListener('click', ()=> updateEntry(parseInt(btn.dataset.call,10), {status:'called', calledAt:new Date().toISOString()}, 'Calling #'+btn.dataset.call));
-    });
-    container.querySelectorAll('[data-start]').forEach(btn=>{
-      btn.addEventListener('click', ()=> updateEntry(parseInt(btn.dataset.start,10), {status:'in-treatment', startedAt:new Date().toISOString()}, 'Treatment started'));
-    });
-    container.querySelectorAll('[data-complete]').forEach(btn=>{
-      btn.addEventListener('click', ()=> updateEntry(parseInt(btn.dataset.complete,10), {status:'completed', completedAt:new Date().toISOString()}, 'Marked complete'));
-    });
-    container.querySelectorAll('[data-noshow]').forEach(btn=>{
-      btn.addEventListener('click', ()=> updateEntry(parseInt(btn.dataset.noshow,10), {status:'no-show'}, 'Marked no-show'));
-    });
-    container.querySelectorAll('[data-reopen]').forEach(btn=>{
-      btn.addEventListener('click', ()=> updateEntry(parseInt(btn.dataset.reopen,10), {status:'waiting'}, 'Returned to queue'));
-    });
-  }
-
-  async function updateEntry(ticket, changes, toastMsg){
-    try{
-      await updateDoc(doc(db, 'queue', String(ticket)), changes);
-      toast(toastMsg);
-    }catch(e){
-      console.error(e);
-      toast('Update failed — try again');
-    }
-  }
-
-  function startListening(){
-    listenToQueue();
-  }
+import { db } from './firebase-config.js';
+import { doc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+/* ====== CHANGE THIS CODE BEFORE THE EVENT. It is visible in the page source, so treat it as a soft lock only. ====== */
+const STAFF_PIN="2026";
+/* ================================================================================================================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function checkPin(){if($('pinInput').value.trim()===STAFF_PIN){$('pinGate').style.display='none';listen()}else{$('pinErr').classList.add('show');$('pinInput').focus()}}
+$('pinSubmit').onclick=checkPin;$('pinInput').addEventListener('keydown',e=>{if(e.key==='Enter')checkPin()});$('pinInput').focus();
+let tab='active',cache=[];
+const toastEl=$('toast');let tt;function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2200)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));tab=b.dataset.tab;draw()});
+function listen(){onSnapshot(collection(db,'queue'),s=>{cache=s.docs.map(d=>d.data());summary();draw()},e=>console.error('Queue listener failed',e))}
+const since=iso=>'~'+Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000))+' min';
+function summary(){const w=cache.filter(e=>e.status==='waiting');$('sumWaiting').textContent=w.length;$('sumTreatment').textContent=cache.filter(e=>e.status==='in-treatment').length;$('sumCompleted').textContent=cache.filter(e=>e.status==='completed').length;$('sumLongest').textContent=w.length?'~'+Math.round(Math.max(...w.map(e=>(Date.now()-new Date(e.submittedAt).getTime())/60000)))+' min':'-'}
+const LBL={waiting:'Waiting',called:'Called','in-treatment':'In session',completed:'Completed','no-show':'No-show'};
+function draw(){
+const box=$('queueList');const a=document.activeElement;let ft=null,s0=null,s1=null;
+if(a&&a.dataset&&a.dataset.sn){ft=a.dataset.sn;s0=a.selectionStart;s1=a.selectionEnd}
+box.innerHTML='';let list;
+if(tab==='active'){list=cache.filter(e=>['waiting','called','in-treatment'].includes(e.status));const ord={'in-treatment':0,called:1,waiting:2};list.sort((x,y)=>{if(!!x.priority!==!!y.priority)return x.priority?-1:1;if(ord[x.status]!==ord[y.status])return ord[x.status]-ord[y.status];return x.ticket-y.ticket})}
+else{list=cache.filter(e=>['completed','no-show'].includes(e.status));list.sort((x,y)=>y.ticket-x.ticket)}
+if(!list.length){box.innerHTML='<div class="empty">'+(tab==='active'?'No one in the queue right now.':'No history yet.')+'</div>';return}
+list.forEach(e=>{
+const open=!['completed','no-show'].includes(e.status);
+const t=e.ticket;let acts='';
+if(e.status==='waiting')acts='<button class="btn" data-call="'+t+'">Call athlete</button><button class="btn btn-g" data-noshow="'+t+'">No-show</button>';
+else if(e.status==='called')acts='<button class="btn" data-start="'+t+'">Start session</button><button class="btn btn-g" data-noshow="'+t+'">No-show</button>';
+else if(e.status==='in-treatment')acts='<button class="btn" data-complete="'+t+'">Complete</button>';
+else acts='<button class="btn btn-g" data-reopen="'+t+'">Reopen</button>';
+const areas=(Array.isArray(e.area)?e.area:[e.area]).filter(Boolean).map(x=>x==='Head / Possible Concussion'?'<span class="b u">Head / Concussion</span>':'<span class="b">'+esc(x)+'</span>').join(' ');
+const el=document.createElement('article');el.className='qc'+(e.priority&&open?' urgent':'');
+el.innerHTML='<div><div class="qc-t"><span class="qc-n">#'+esc(t)+'</span><span class="qc-nm">'+esc(e.name)+'</span>'+(e.team?'<span class="qc-tm">'+esc(e.team)+'</span>':'')+'</div>'
++'<div class="bd">'+areas+(e.pain?'<span class="b">Level '+esc(e.pain)+'/5</span>':'')+'<span class="b '+(e.status==='called'?'c':e.status==='in-treatment'?'s':'')+'">'+LBL[e.status]+'</span></div>'
++(e.notes?'<div class="qc-no">&ldquo;'+esc(e.notes)+'&rdquo;</div>':'')
++'<div class="qc-m"><span><b>'+since(e.submittedAt)+'</b> '+(open?'waiting':'total')+'</span><a href="tel:'+esc(String(e.phone||'').replace(/[^0-9+]/g,''))+'">'+esc(e.phone)+'</a></div>'
++(tab==='history'?'<div class="sn"><label for="sn-'+esc(t)+'">Staff notes</label><textarea id="sn-'+esc(t)+'" data-sn="'+esc(t)+'" placeholder="Follow-up notes, referrals, anything for next time...">'+esc(e.staffNotes)+'</textarea><div class="st" id="st-'+esc(t)+'" aria-live="polite"></div></div>':'')
++'</div><div class="qc-a">'+acts+'</div>';
+box.appendChild(el)});
+if(tab==='history'){box.querySelectorAll('[data-sn]').forEach(el=>{const t=el.dataset.sn,st=$('st-'+t);let h;el.addEventListener('input',()=>{st.textContent='Editing...';st.className='st';clearTimeout(h);h=setTimeout(async()=>{try{await updateDoc(doc(db,'queue',String(t)),{staffNotes:el.value});st.textContent='Saved';st.className='st ok'}catch(err){console.error(err);st.textContent='Save failed'}},800)})});
+if(ft!==null){const r=$('sn-'+ft);if(r){r.focus();try{r.setSelectionRange(s0,s1)}catch(_){}}}}
+const on=(sel,key,ch,msg)=>box.querySelectorAll('['+sel+']').forEach(b=>b.addEventListener('click',()=>upd(parseInt(b.getAttribute(sel.replace('data-','data-')),10),ch(),msg)));
+on('data-call','call',()=>({status:'called',calledAt:new Date().toISOString()}),'Athlete called');
+on('data-start','start',()=>({status:'in-treatment',startedAt:new Date().toISOString()}),'Session started');
+on('data-complete','done',()=>({status:'completed',completedAt:new Date().toISOString()}),'Marked complete');
+on('data-noshow','ns',()=>({status:'no-show'}),'Marked no-show');
+on('data-reopen','ro',()=>({status:'waiting'}),'Returned to queue');
+}
+async function upd(t,ch,msg){try{await updateDoc(doc(db,'queue',String(t)),ch);toast(msg)}catch(e){console.error(e);toast('Update failed. Try again.')}}
 </script>
-
 </body>
 </html>
