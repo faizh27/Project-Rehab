@@ -154,3 +154,5 @@ input,textarea{width:100%;min-height:48px;border:2px solid var(--ink);padding:12
 @media(max-width:700px){.rep{padding:20px;box-shadow:4px 4px 0 var(--pri)}}
 .cta p a,.ft p a{text-decoration:underline;text-underline-offset:3px;font-weight:600;display:inline-flex;min-height:44px;align-items:center}
 .ft p a{margin-right:0;color:var(--on)}
+.pic{display:block;width:100%;height:auto;border:2px solid var(--ink);margin-top:32px;background:var(--pri)}
+.split .pic{margin:0}

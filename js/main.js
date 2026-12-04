@@ -72,10 +72,13 @@
     setInterval(function () { if (!paused && !hov && !box.contains(document.activeElement)) show(i + 1); }, 7000);
   }
 
-  // contact form: no handler supplied yet
+  // contact form: opens the visitor's email app with the details filled in (no third-party service)
   var cf = $('#cf');
   if (cf) cf.addEventListener('submit', function (e) {
     e.preventDefault();
-    $('#fm').textContent = 'Form is not connected yet. [FORM HANDLER - TO SUPPLY]';
+    var f = cf.elements, g = function (n) { return (f[n] && f[n].value || '').trim(); };
+    var body = 'Name: ' + g('name') + '\nContact: ' + g('contact') + '\nTeam/Club: ' + g('team') + '\nSport: ' + g('sport') + '\nRoster size: ' + g('roster') + '\n\n' + g('message');
+    window.location.href = 'mailto:faraz@stridekinetics.ca?subject=' + encodeURIComponent('Call request: ' + (g('team') || g('name'))) + '&body=' + encodeURIComponent(body);
+    $('#fm').textContent = 'Opening your email app. If nothing opens, email faraz@stridekinetics.ca directly.';
   });
 })();

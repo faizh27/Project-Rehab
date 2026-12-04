@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Illustration of runners on a group run at sunrise"><defs>
+<g id="sp" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="13">
+<circle cx="122" cy="38" r="13" fill="currentColor" stroke="none"/>
+<path d="M114 58 L94 108"/><path d="M113 66 L136 88 L154 76"/><path d="M113 66 L88 78 L72 98"/>
+<path d="M94 108 L126 128 L118 164"/><path d="M94 108 L74 134 L46 150"/></g>
+<g id="rn" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="13">
+<circle cx="108" cy="34" r="13" fill="currentColor" stroke="none"/>
+<path d="M104 54 L98 106"/><path d="M103 62 L124 82 L138 66"/><path d="M103 62 L84 84 L96 100"/>
+<path d="M98 106 L120 134 L104 168"/><path d="M98 106 L86 136 L64 150"/></g>
+<g id="hd" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="13">
+<circle cx="132" cy="44" r="13" fill="currentColor" stroke="none"/>
+<path d="M122 62 L96 100"/><path d="M120 68 L150 70 L170 62"/><path d="M120 68 L96 56 L74 64"/>
+<path d="M96 100 L132 108 L168 104"/><path d="M96 100 L84 130 L58 140"/></g>
+</defs><rect width="800" height="600" fill="#4a382d"/><path d="M0 470 Q400 420 800 470 L800 600 L0 600Z" fill="#2d1e17"/><circle cx="640" cy="130" r="70" fill="#7cc8ff" opacity=".9"/><g color="#f7f4f1" stroke="#f7f4f1" opacity="1"><use href="#rn" transform="translate(60,200) scale(1.9)"/></g><g color="#f7f4f1" stroke="#f7f4f1" opacity="1"><use href="#rn" transform="translate(300,170) scale(2.2)"/></g><g color="#7cc8ff" stroke="#7cc8ff" opacity="0.9"><use href="#rn" transform="translate(540,230) scale(1.7)"/></g></svg>
