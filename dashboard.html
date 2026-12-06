@@ -38,14 +38,17 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Staff sign in. Rules only allow users who also have a staff/{uid} document. */
 let unsub=null;
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('pinErr').classList.remove('show');$('loginBtn').disabled=true;
-try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value)}catch(err){console.error(err);$('pinErr').classList.add('show')}finally{$('loginBtn').disabled=false}});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('pinErr').classList.remove('show');const lb=$('loginBtn');lb.disabled=true;lb.setAttribute('aria-busy','true');lb.textContent='Signing in...';
+try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value)}catch(err){console.error(err);$('pinErr').classList.add('show')}finally{lb.disabled=false;lb.removeAttribute('aria-busy');lb.textContent='Sign in'}});
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pulse(el){if(!el||rm)return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');el.addEventListener('animationend',()=>el.classList.remove('pulse'),{once:true})}
+let flash=null;
 $('signOut').onclick=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{if(u){$('pinGate').style.display='none';listen()}else{if(unsub){unsub();unsub=null}cache=[];$('queueList').innerHTML='';$('pinGate').style.display='flex';$('em').focus()}});
 let tab='active',cache=[];
 const toastEl=$('toast');let tt;function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2200)}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));tab=b.dataset.tab;draw()});
-function listen(){if(unsub)unsub();unsub=onSnapshot(collection(db,'queue'),s=>{cache=s.docs.map(d=>d.data());summary();draw()},e=>{console.error('Queue listener failed',e);$('queueList').innerHTML='<div class="empty">This account is not set up as staff, or the connection failed. Ask your event lead.</div>'})}
+function listen(){if(unsub)unsub();$('queueList').innerHTML='<div class="empty">Loading the queue...</div>';unsub=onSnapshot(collection(db,'queue'),s=>{cache=s.docs.map(d=>d.data());summary();draw()},e=>{console.error('Queue listener failed',e);$('queueList').innerHTML='<div class="empty">This account is not set up as staff, or the connection failed. Ask your event lead.</div>'})}
 const since=iso=>'~'+Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000))+' min';
 function summary(){const w=cache.filter(e=>e.status==='waiting');$('sumWaiting').textContent=w.length;$('sumTreatment').textContent=cache.filter(e=>e.status==='in-treatment').length;$('sumCompleted').textContent=cache.filter(e=>e.status==='completed').length;$('sumLongest').textContent=w.length?'~'+Math.round(Math.max(...w.map(e=>(Date.now()-new Date(e.submittedAt).getTime())/60000)))+' min':'-'}
 const LBL={waiting:'Waiting',called:'Called','in-treatment':'In session',completed:'Completed','no-show':'No-show'};
@@ -64,7 +67,7 @@ else if(e.status==='called')acts='<button class="btn" data-start="'+t+'">Start s
 else if(e.status==='in-treatment')acts='<button class="btn" data-complete="'+t+'">Complete</button>';
 else acts='<button class="btn btn-g" data-reopen="'+t+'">Reopen</button>';
 const areas=(Array.isArray(e.area)?e.area:[e.area]).filter(Boolean).map(x=>x==='Head / Possible Concussion'?'<span class="b u">Head / Concussion</span>':'<span class="b">'+esc(x)+'</span>').join(' ');
-const el=document.createElement('article');el.className='qc'+(e.priority&&open?' urgent':'');
+const el=document.createElement('article');el.className='qc'+(e.priority&&open?' urgent':'');el.dataset.t=t;
 el.innerHTML='<div><div class="qc-t"><span class="qc-n">#'+esc(t)+'</span><span class="qc-nm">'+esc(e.name)+'</span>'+(e.team?'<span class="qc-tm">'+esc(e.team)+'</span>':'')+'</div>'
 +'<div class="bd">'+areas+(e.pain?'<span class="b">Level '+esc(e.pain)+'/5</span>':'')+'<span class="b '+(e.status==='called'?'c':e.status==='in-treatment'?'s':'')+'">'+LBL[e.status]+'</span></div>'
 +(e.notes?'<div class="qc-no">&ldquo;'+esc(e.notes)+'&rdquo;</div>':'')
@@ -72,16 +75,17 @@ el.innerHTML='<div><div class="qc-t"><span class="qc-n">#'+esc(t)+'</span><span 
 +(tab==='history'?'<div class="sn"><label for="sn-'+esc(t)+'">Staff notes</label><textarea id="sn-'+esc(t)+'" data-sn="'+esc(t)+'" placeholder="Follow-up notes, referrals, anything for next time...">'+esc(e.staffNotes)+'</textarea><div class="st" id="st-'+esc(t)+'" aria-live="polite"></div></div>':'')
 +'</div><div class="qc-a">'+acts+'</div>';
 box.appendChild(el)});
-if(tab==='history'){box.querySelectorAll('[data-sn]').forEach(el=>{const t=el.dataset.sn,st=$('st-'+t);let h;el.addEventListener('input',()=>{st.textContent='Editing...';st.className='st';clearTimeout(h);h=setTimeout(async()=>{try{await updateDoc(doc(db,'queue',String(t)),{staffNotes:el.value});st.textContent='Saved';st.className='st ok'}catch(err){console.error(err);st.textContent='Save failed'}},800)})});
+if(flash!==null){pulse(box.querySelector('.qc[data-t="'+flash+'"]'));flash=null}
+if(tab==='history'){box.querySelectorAll('[data-sn]').forEach(el=>{const t=el.dataset.sn,st=$('st-'+t);let h;el.addEventListener('input',()=>{st.textContent='Editing...';st.className='st';clearTimeout(h);h=setTimeout(async()=>{try{await updateDoc(doc(db,'queue',String(t)),{staffNotes:el.value});const s2=$('st-'+t);if(s2){s2.textContent='Saved';s2.className='st ok'}pulse($('sn-'+t))}catch(err){console.error(err);st.textContent='Save failed'}},800)})});
 if(ft!==null){const r=$('sn-'+ft);if(r){r.focus();try{r.setSelectionRange(s0,s1)}catch(_){}}}}
-const on=(sel,key,ch,msg)=>box.querySelectorAll('['+sel+']').forEach(b=>b.addEventListener('click',()=>upd(parseInt(b.getAttribute(sel.replace('data-','data-')),10),ch(),msg)));
+const on=(sel,key,ch,msg)=>box.querySelectorAll('['+sel+']').forEach(b=>b.addEventListener('click',()=>{b.disabled=true;b.setAttribute('aria-busy','true');upd(parseInt(b.getAttribute(sel),10),ch(),msg)}));
 on('data-call','call',()=>({status:'called',calledAt:new Date().toISOString()}),'Athlete called');
 on('data-start','start',()=>({status:'in-treatment',startedAt:new Date().toISOString()}),'Session started');
 on('data-complete','done',()=>({status:'completed',completedAt:new Date().toISOString()}),'Marked complete');
 on('data-noshow','ns',()=>({status:'no-show'}),'Marked no-show');
 on('data-reopen','ro',()=>({status:'waiting'}),'Returned to queue');
 }
-async function upd(t,ch,msg){try{const b=writeBatch(db);b.update(doc(db,'queue',String(t)),ch);b.update(doc(db,'board',String(t)),{status:ch.status});await b.commit();toast(msg)}catch(e){console.error(e);toast('Update failed. Try again.')}}
+async function upd(t,ch,msg){flash=t;try{const b=writeBatch(db);b.update(doc(db,'queue',String(t)),ch);b.update(doc(db,'board',String(t)),{status:ch.status});await b.commit();toast(msg)}catch(e){console.error(e);flash=null;toast('Update failed. Try again.');draw()}}
 </script>
 </body>
 </html>

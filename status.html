@@ -22,7 +22,7 @@
 import { db } from './firebase-config.js';
 import { doc, onSnapshot, collection, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const params=new URLSearchParams(location.search),ticket=parseInt(params.get('ticket'),10),content=document.getElementById('content');
-let latest=null;
+let latest=null,prev=null;
 function renderError(){content.innerHTML='<div class="panel"><h1 style="font-size:40px">No ticket found</h1><p class="ss">We couldn&rsquo;t find a check-in for this link. If you haven&rsquo;t checked in yet, use the QR code at the booth to get started.</p><a class="btn hl" href="checkin.html" style="background:var(--acc)">Go to check-in</a></div>'}
 if(!ticket||isNaN(ticket)){renderError()}else{
 onSnapshot(doc(db,'board',String(ticket)),s=>{if(!s.exists()){renderError();return}latest=s.data();go()},e=>{console.error(e);renderError()});
@@ -36,7 +36,9 @@ else if(e.status==='called'){cls='called';line='You’re up!';sub='Head to the S
 else if(e.status==='in-treatment'){line='You’re being seen';sub='A kinesiologist is working with you at the booth.'}
 else if(e.status==='completed'){line='All done. Thanks for coming!';sub='Enjoy the rest of the tournament.'}
 else if(e.status==='no-show'){line='We tried to call you';sub='Looks like we missed you. Head to the booth and check in with staff to get back in the queue.'}
-content.innerHTML='<div class="panel '+cls+'"><div class="tl">Your ticket</div><div class="tn">#'+String(e.ticket).padStart(2,'0')+'</div><div class="sl">'+line+'</div><div class="ss">'+sub+'</div>'+extra+'</div>'+((e.status==='waiting'||e.status==='called')?'<div class="live"><i></i>Updating automatically</div>':'')}
+const changed=prev!==null&&prev!==e.status;prev=e.status;
+content.innerHTML='<div class="panel '+cls+'"><div class="tl">Your ticket</div><div class="tn">#'+String(e.ticket).padStart(2,'0')+'</div><div class="sl">'+line+'</div><div class="ss">'+sub+'</div>'+extra+'</div>'+((e.status==='waiting'||e.status==='called')?'<div class="live"><i></i>Updating automatically</div>':'');
+if(changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches)content.firstChild.classList.add('pulse')}
 </script>
 </body>
 </html>

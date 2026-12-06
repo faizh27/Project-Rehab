@@ -38,14 +38,17 @@
 <div class="tap-grid" id="areaGrid" role="group" aria-labelledby="areaLbl">
 <button type="button" class="tap" aria-pressed="false" data-area="Ankle / Foot"><span class="d"></span>Ankle / Foot</button>
 <button type="button" class="tap" aria-pressed="false" data-area="Knee"><span class="d"></span>Knee</button>
-<button type="button" class="tap" aria-pressed="false" data-area="Hip / Groin"><span class="d"></span>Hip / Groin</button>
 <button type="button" class="tap" aria-pressed="false" data-area="Hamstring / Thigh"><span class="d"></span>Hamstring / Thigh</button>
-<button type="button" class="tap" aria-pressed="false" data-area="Shoulder / Arm"><span class="d"></span>Shoulder / Arm</button>
-<button type="button" class="tap" aria-pressed="false" data-area="Wrist / Hand"><span class="d"></span>Wrist / Hand</button>
 <button type="button" class="tap" aria-pressed="false" data-area="Back / Neck"><span class="d"></span>Back / Neck</button>
 <button type="button" class="tap" aria-pressed="false" data-area="Cramping"><span class="d"></span>Cramping</button>
 <button type="button" class="tap urgent" aria-pressed="false" data-area="Head / Possible Concussion"><span class="d"></span>Head / Concussion</button>
+<div class="more" id="moreAreas" hidden>
+<button type="button" class="tap" aria-pressed="false" data-area="Hip / Groin"><span class="d"></span>Hip / Groin</button>
+<button type="button" class="tap" aria-pressed="false" data-area="Shoulder / Arm"><span class="d"></span>Shoulder / Arm</button>
+<button type="button" class="tap" aria-pressed="false" data-area="Wrist / Hand"><span class="d"></span>Wrist / Hand</button>
 <button type="button" class="tap" aria-pressed="false" data-area="Other"><span class="d"></span>Other</button>
+</div>
+<button type="button" class="tap tog" id="moreBtn" aria-expanded="false" aria-controls="moreAreas">More areas: hip, shoulder, wrist, other</button>
 </div>
 <div class="err" id="err-area">Pick at least one area.</div>
 <div class="urgent-note" id="urgentNote" role="alert"><strong>Please tell a staff member right away</strong>Don&rsquo;t wait in the queue for head injuries or possible concussions. Come find us at the booth now.</div>
@@ -87,10 +90,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contai
 /* Confirm the legal entity name with Faraz before the event. Stored with every check-in. */
 const CONSENT_TEXT="I, the undersigned, do hereby consent to an examination and treatment performed by a certified practitioner, and/or a licensed therapist connected with or affiliated with Stride Kinetics. I understand that this may involve the use of various physical and electrical modalities, and/or the use of exercise equipment. I authorize Stride Kinetics to communicate and release medical information with my medical healthcare professional, Law Firm(s)/Lawyers, and Insurance Companies involved in my direct care and/or case. As well as to obtain any medical records, including investigations and reports for the purpose of my care.";
 let areas=[],pain=null;
-$('areaGrid').addEventListener('click',e=>{const b=e.target.closest('.tap');if(!b)return;const a=b.dataset.area;const on=b.classList.toggle('sel');b.setAttribute('aria-pressed',on);areas=on?[...areas,a]:areas.filter(x=>x!==a);$('urgentNote').classList.toggle('show',areas.includes('Head / Possible Concussion'));if(areas.length){$('field-area').classList.remove('invalid');$('err-area').classList.remove('show')}});
+$('moreBtn').onclick=()=>{const m=$('moreAreas'),o=m.hidden;m.hidden=!o;m.classList.toggle('reveal',o);$('moreBtn').setAttribute('aria-expanded',o);$('moreBtn').textContent=o?'Fewer areas':'More areas: hip, shoulder, wrist, other'};
+$('areaGrid').addEventListener('click',e=>{const b=e.target.closest('.tap:not(.tog)');if(!b)return;const a=b.dataset.area;const on=b.classList.toggle('sel');b.setAttribute('aria-pressed',on);areas=on?[...areas,a]:areas.filter(x=>x!==a);$('urgentNote').classList.toggle('show',areas.includes('Head / Possible Concussion'));if(areas.length){$('field-area').classList.remove('need');$('err-area').classList.remove('show');unstage()}});
 $('painRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('painRow').querySelectorAll('button').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-pressed','false')});b.classList.add('sel');b.setAttribute('aria-pressed','true');pain=b.dataset.pain});
 function tf(f,er,ok){$(f).classList.toggle('invalid',!ok);$(er).classList.toggle('show',!ok)}
-function validate(){const n=$('name').value.trim(),p=$('phone').value.trim(),c=$('consent').checked;tf('field-name','err-name',n.length>0);tf('field-phone','err-phone',p.length>=7);$('err-area').classList.toggle('show',!areas.length);$('err-consent').classList.toggle('show',!c);const ok=n.length>0&&p.length>=7&&areas.length>0&&c;if(!ok){const f=document.querySelector('.err.show');if(f)f.scrollIntoView({block:'center'})}return ok}
+const form=$('intakeForm');
+function unstage(){if(!form.querySelector('.err.show'))form.classList.remove('staged')}
+/* clear an error as soon as it is fixed */
+$('name').addEventListener('input',()=>{if($('name').value.trim()){tf('field-name','err-name',true);unstage()}});
+$('phone').addEventListener('input',()=>{if($('phone').value.trim().length>=7){tf('field-phone','err-phone',true);unstage()}});
+$('consent').addEventListener('change',()=>{if($('consent').checked){$('err-consent').classList.remove('show');document.querySelector('.consent').classList.remove('need');unstage()}});
+function validate(){const n=$('name').value.trim(),p=$('phone').value.trim(),c=$('consent').checked;tf('field-name','err-name',n.length>0);tf('field-phone','err-phone',p.length>=7);$('err-area').classList.toggle('show',!areas.length);$('err-consent').classList.toggle('show',!c);$('field-area').classList.toggle('need',!areas.length);document.querySelector('.consent').classList.toggle('need',!c);const ok=n.length>0&&p.length>=7&&areas.length>0&&c;form.classList.toggle('staged',!ok);if(!ok){const f=document.querySelector('.err.show');if(f)f.scrollIntoView({block:'center'})}return ok}
 $('intakeForm').addEventListener('submit',async e=>{e.preventDefault();$('banner').classList.remove('show');if(!validate())return;
 const btn=$('submitBtn');btn.disabled=true;$('load').classList.add('show');
 const entry0={name:$('name').value.trim(),phone:$('phone').value.trim(),team:$('team').value.trim(),notes:$('notes').value.trim()};

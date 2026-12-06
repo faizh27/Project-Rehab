@@ -3,6 +3,12 @@
   var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  // success pulse (restartable)
+  function pulse(el) {
+    if (!el || rm) return;
+    el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+    el.addEventListener('animationend', function () { el.classList.remove('pulse'); }, { once: true });
+  }
 
   // mobile menu
   var mb = $('.mb'), nav = $('#nav');
@@ -10,7 +16,15 @@
     mb.addEventListener('click', function () {
       var o = mb.getAttribute('aria-expanded') !== 'true';
       mb.setAttribute('aria-expanded', o); nav.classList.toggle('open', o);
+      document.body.classList.toggle('nav-open', o);
     });
+    // tap the dimmed page to close
+    document.addEventListener('click', function (e) {
+      if (nav.classList.contains('open') && !e.target.closest('.hd')) mb.click();
+    });
+    var wide = matchMedia('(min-width: 901px)');
+    var onWide = function () { if (wide.matches && nav.classList.contains('open')) mb.click(); };
+    wide.addEventListener ? wide.addEventListener('change', onWide) : wide.addListener(onWide);
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && nav.classList.contains('open')) { mb.click(); mb.focus(); }
     });
@@ -80,5 +94,6 @@
     var body = 'Name: ' + g('name') + '\nContact: ' + g('contact') + '\nTeam/Club: ' + g('team') + '\nSport: ' + g('sport') + '\nRoster size: ' + g('roster') + '\n\n' + g('message');
     window.location.href = 'mailto:faraz@stridekinetics.ca?subject=' + encodeURIComponent('Call request: ' + (g('team') || g('name'))) + '&body=' + encodeURIComponent(body);
     $('#fm').textContent = 'Opening your email app. If nothing opens, email faraz@stridekinetics.ca directly.';
+    pulse($('button[type=submit]', cf));
   });
 })();
