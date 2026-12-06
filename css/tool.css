@@ -27,8 +27,10 @@ textarea{min-height:96px;resize:vertical}
 .field.invalid input{border-color:var(--alert)}
 .tap-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tap{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;text-align:left;border:2px solid var(--ink);background:#fff;color:var(--ink);font:600 15px var(--sans);cursor:pointer}
-.tap .d{width:12px;height:12px;border:2px solid var(--ink);border-radius:50%;flex-shrink:0}
-.tap.sel{background:var(--pri);color:var(--on)}.tap.sel .d{background:var(--acc);border-color:var(--acc)}
+.tap .d{position:relative;width:12px;height:12px;border:2px solid var(--ink);border-radius:50%;flex-shrink:0;transition:border-color .12s}
+.tap .d::after{content:"";position:absolute;inset:-2px;border-radius:50%;background:var(--acc);opacity:0;transform:scale(.3);filter:blur(2px);transition:opacity .12s,transform .12s,filter .12s}
+.tap.sel .d::after{opacity:1;transform:none;filter:none}
+.tap.sel{background:var(--pri);color:var(--on)}.tap.sel .d{border-color:var(--acc)}
 .tap.urgent{border-color:var(--alert)}.tap.urgent.sel{background:var(--alert);border-color:var(--alert)}
 .lvl{display:flex;gap:8px}
 .lvl button{flex:1;min-height:56px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:28px var(--disp);cursor:pointer}
@@ -36,7 +38,7 @@ textarea{min-height:96px;resize:vertical}
 .lvl-l{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--mut)}
 .urgent-note{display:none;background:var(--alert-bg);border:2px solid var(--alert);padding:14px 16px;font-size:15px;color:#7a1a14;margin-top:12px}
 .urgent-note.show{display:block;animation:wipe .25s ease-out}.urgent-note strong{display:block;margin-bottom:4px}
-.consent{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--ink);padding:16px}
+.consent{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--ink);padding:16px;cursor:pointer}
 .consent input{width:28px;height:28px;flex-shrink:0;margin-top:2px;accent-color:var(--pri)}
 .consent label{font-weight:400;font-size:15px;color:var(--mut);margin:0}
 .linkbtn{background:none;border:0;padding:0;min-height:44px;font:600 15px var(--sans);color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
@@ -44,6 +46,9 @@ textarea{min-height:96px;resize:vertical}
 .ov.show{display:flex;animation:fade .2s ease-out}.ov.show .modal{animation:rise .28s cubic-bezier(.2,.7,.2,1)}
 .modal{background:var(--bg);max-width:520px;width:100%;max-height:85vh;display:flex;flex-direction:column;padding:22px 22px calc(20px + env(safe-area-inset-bottom,0px));border-top:3px solid var(--pri)}
 @media(min-width:560px){.ov{align-items:center}.modal{border:2px solid var(--pri)}}
+.grab{display:none;width:44px;height:5px;border-radius:3px;background:var(--line);margin:-8px auto 14px}
+@media(max-width:559px){.grab{display:block}.modal-h{touch-action:none;cursor:grab}}
+.modal.drag{transition:none}.modal.spring{transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 .modal-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}.modal-h h2{font-size:34px}
 .x{min-width:44px;min-height:44px;border:2px solid var(--ink);background:var(--bg);font-size:24px;cursor:pointer;color:var(--ink)}
 .modal-b{overflow-y:auto;font-size:15px;color:var(--mut)}
@@ -91,6 +96,7 @@ textarea{min-height:96px;resize:vertical}
 .toast.show{clip-path:inset(0);visibility:visible;transition:clip-path .15s ease-out}
 /* staged areas: common ones first, the rest expand in place */
 .more{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qc.new{animation:wipe .2s ease-out}
 .more[hidden]{display:none}.more.reveal{animation:wipe .25s ease-out}
 .tap.tog{grid-column:1/-1;justify-content:center;background:var(--bg);font-weight:600}
 /* staged focus on errors: valid fields step back until the problem is fixed */
@@ -99,6 +105,8 @@ form.staged .field:focus-within{opacity:1}
 /* pending + success */
 .btn[aria-busy=true]{cursor:progress;filter:saturate(.6)}
 .pulse{animation:pz .45s ease-out}
+.qc.pulse{animation:pzq .25s ease-out}
+@keyframes pzq{from{outline:2px solid var(--acc);outline-offset:0}to{outline:2px solid transparent;outline-offset:6px}}
 @keyframes pz{0%{outline:2px solid var(--acc);outline-offset:0;scale:1}35%{scale:1.02}100%{outline:2px solid transparent;outline-offset:10px;scale:1}}
 @keyframes wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 @keyframes rise{from{clip-path:inset(100% 0 0 0);transform:translateY(16px)}to{clip-path:inset(0);transform:none}}

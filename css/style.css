@@ -34,9 +34,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .hd nav a[aria-current=page]{box-shadow:inset 0 -3px 0 var(--acc)}
 .hd-r{display:flex;gap:8px;align-items:center}
 .mb{display:none;width:44px;height:44px;background:none;border:2px solid var(--onm);color:var(--on);cursor:pointer;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:5px}
-.mb span{display:block;width:20px;height:2px;background:var(--on);transition:transform .2s,opacity .2s}
+.mb span{display:block;width:20px;height:2px;background:var(--on);transition:transform .2s,opacity .2s,filter .2s}
 .mb[aria-expanded=true] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
-.mb[aria-expanded=true] span:nth-child(2){opacity:0}
+.mb[aria-expanded=true] span:nth-child(2){opacity:0;transform:scaleX(.3);filter:blur(2px)}
 .mb[aria-expanded=true] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 @media(max-width:900px){
 .hd-in{justify-content:space-between;gap:8px}.logo{font-size:24px;letter-spacing:.04em}.hd-r{gap:6px}.btn-s{padding:0 12px;font-size:14px}
@@ -135,7 +135,7 @@ input,textarea{width:100%;min-height:48px;border:2px solid var(--ink);padding:12
 .pulse{animation:pz .45s ease-out}
 @keyframes pz{0%{outline:2px solid var(--acc);outline-offset:0;scale:1}35%{scale:1.025}100%{outline:2px solid transparent;outline-offset:10px;scale:1}}
 @keyframes dim{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){.js .rv{visibility:visible!important;animation:none}.hero-bg{transform:none!important}html{scroll-behavior:auto}.sc,.bar,.btn,.sc .d,.hd nav,.faq summary::before,.faq details::details-content{transition:none}.pulse,body.nav-open::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.js .rv{visibility:visible!important;animation:none}.hero-bg{transform:none!important}html{scroll-behavior:auto}.sc,.bar,.btn,.sc .d,.hd nav,.faq summary::before,.faq details::details-content{transition:none}.pulse,body.nav-open::after{animation:none}.mb span{transition:none}}
 
 @media(max-width:430px){.logo{font-size:21px;letter-spacing:.02em}.btn-s{padding:0 10px;font-size:13px}.hd-r{gap:4px}}
 /* section CTAs, FAQ, sample report */

@@ -42,7 +42,7 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('pinErr'
 try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value)}catch(err){console.error(err);$('pinErr').classList.add('show')}finally{lb.disabled=false;lb.removeAttribute('aria-busy');lb.textContent='Sign in'}});
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function pulse(el){if(!el||rm)return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');el.addEventListener('animationend',()=>el.classList.remove('pulse'),{once:true})}
-let flash=null;
+let flash=null,seen=null;
 $('signOut').onclick=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{if(u){$('pinGate').style.display='none';listen()}else{if(unsub){unsub();unsub=null}cache=[];$('queueList').innerHTML='';$('pinGate').style.display='flex';$('em').focus()}});
 let tab='active',cache=[];
@@ -55,7 +55,7 @@ const LBL={waiting:'Waiting',called:'Called','in-treatment':'In session',complet
 function draw(){
 const box=$('queueList');const a=document.activeElement;let ft=null,s0=null,s1=null;
 if(a&&a.dataset&&a.dataset.sn){ft=a.dataset.sn;s0=a.selectionStart;s1=a.selectionEnd}
-box.innerHTML='';let list;
+box.innerHTML='';let list;const prevSeen=seen;seen=new Set(cache.map(x=>x.ticket));
 if(tab==='active'){list=cache.filter(e=>['waiting','called','in-treatment'].includes(e.status));const ord={'in-treatment':0,called:1,waiting:2};list.sort((x,y)=>{if(!!x.priority!==!!y.priority)return x.priority?-1:1;if(ord[x.status]!==ord[y.status])return ord[x.status]-ord[y.status];return x.ticket-y.ticket})}
 else{list=cache.filter(e=>['completed','no-show'].includes(e.status));list.sort((x,y)=>y.ticket-x.ticket)}
 if(!list.length){box.innerHTML='<div class="empty">'+(tab==='active'?'No one in the queue right now.':'No history yet.')+'</div>';return}
@@ -67,7 +67,7 @@ else if(e.status==='called')acts='<button class="btn" data-start="'+t+'">Start s
 else if(e.status==='in-treatment')acts='<button class="btn" data-complete="'+t+'">Complete</button>';
 else acts='<button class="btn btn-g" data-reopen="'+t+'">Reopen</button>';
 const areas=(Array.isArray(e.area)?e.area:[e.area]).filter(Boolean).map(x=>x==='Head / Possible Concussion'?'<span class="b u">Head / Concussion</span>':'<span class="b">'+esc(x)+'</span>').join(' ');
-const el=document.createElement('article');el.className='qc'+(e.priority&&open?' urgent':'');el.dataset.t=t;
+const el=document.createElement('article');el.className='qc'+(e.priority&&open?' urgent':'');el.dataset.t=t;if(prevSeen&&!prevSeen.has(t))el.classList.add('new');
 el.innerHTML='<div><div class="qc-t"><span class="qc-n">#'+esc(t)+'</span><span class="qc-nm">'+esc(e.name)+'</span>'+(e.team?'<span class="qc-tm">'+esc(e.team)+'</span>':'')+'</div>'
 +'<div class="bd">'+areas+(e.pain?'<span class="b">Level '+esc(e.pain)+'/5</span>':'')+'<span class="b '+(e.status==='called'?'c':e.status==='in-treatment'?'s':'')+'">'+LBL[e.status]+'</span></div>'
 +(e.notes?'<div class="qc-no">&ldquo;'+esc(e.notes)+'&rdquo;</div>':'')

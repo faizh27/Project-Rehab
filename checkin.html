@@ -71,7 +71,7 @@
 </form>
 </main>
 
-<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal">
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal"><div class="grab" aria-hidden="true"></div>
 <div class="modal-h"><h2 id="mt">Consent</h2><button type="button" class="x" id="mx" aria-label="Close">&times;</button></div>
 <div class="modal-b"><p>I, the undersigned, do hereby consent to an examination and treatment performed by a certified practitioner, and/or a licensed therapist connected with or affiliated with Stride Kinetics. I understand that this may involve the use of various physical and electrical modalities, and/or the use of exercise equipment. I authorize Stride Kinetics to communicate and release medical information with my medical healthcare professional, Law Firm(s)/Lawyers, and Insurance Companies involved in my direct care and/or case. As well as to obtain any medical records, including investigations and reports for the purpose of my care.</p></div>
 <button type="button" class="btn" id="md" style="margin-top:16px">Close</button></div></div>
@@ -83,7 +83,15 @@ import { doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/
 const $=id=>document.getElementById(id);
 const ov=$('ov'),opener=$('consentViewBtn');
 const openM=()=>{ov.classList.add('show');$('mx').focus()};
-const closeM=()=>{ov.classList.remove('show');opener.focus()};
+const closeM=()=>{ov.classList.remove('show');sheet.style.transform='';opener.focus()};
+/* bottom sheet: drag down to close; dragging up past the top rubber-bands and springs back */
+const sheet=ov.querySelector('.modal'),hd=sheet.querySelector('.modal-h');let y0=null,dy=0;
+hd.addEventListener('pointerdown',e=>{if(innerWidth>=560||e.target.closest('button'))return;y0=e.clientY;dy=0;sheet.classList.remove('spring');sheet.classList.add('drag');hd.setPointerCapture(e.pointerId)});
+hd.addEventListener('pointermove',e=>{if(y0===null)return;const d=e.clientY-y0;dy=d>0?d:-Math.pow(-d,.7);sheet.style.transform='translateY('+dy+'px)'});
+const end=()=>{if(y0===null)return;y0=null;sheet.classList.remove('drag');if(dy>110){closeM();return}sheet.classList.add('spring');sheet.style.transform=''};
+hd.addEventListener('pointerup',end);hd.addEventListener('pointercancel',end);
+/* the whole consent card toggles the box */
+document.querySelector('.consent').addEventListener('click',e=>{if(e.target.closest('button,input,label'))return;const c=$('consent');c.checked=!c.checked;c.dispatchEvent(new Event('change'))});
 opener.onclick=openM;$('mx').onclick=closeM;$('md').onclick=closeM;
 ov.onclick=e=>{if(e.target===ov)closeM()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('show'))closeM()});
