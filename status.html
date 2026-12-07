@@ -15,7 +15,7 @@
 <body>
 <div class="tb"><div class="logo">STRIDE <b>KINETICS</b></div><div class="tag">Event check-in</div></div>
 <main class="wrap">
-<span class="eyebrow" style="text-align:center">Your queue status</span>
+<span class="eyebrow c">Your queue status</span>
 <div id="content" aria-live="polite"><div class="panel"><div class="tl">Loading your status...</div></div></div>
 </main>
 <script type="module">
@@ -23,7 +23,7 @@ import { db } from './firebase-config.js';
 import { doc, onSnapshot, collection, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const params=new URLSearchParams(location.search),ticket=parseInt(params.get('ticket'),10),content=document.getElementById('content');
 let latest=null,prev=null;
-function renderError(){content.innerHTML='<div class="panel"><h1 style="font-size:40px">No ticket found</h1><p class="ss">We couldn&rsquo;t find a check-in for this link. If you haven&rsquo;t checked in yet, use the QR code at the booth to get started.</p><a class="btn hl" href="checkin.html" style="background:var(--acc)">Go to check-in</a></div>'}
+function renderError(){content.innerHTML='<div class="panel"><h1>No ticket found</h1><p class="ss">We couldn&rsquo;t find a check-in for this link. If you haven&rsquo;t checked in yet, use the QR code at the booth to get started.</p><a class="btn hl" href="checkin.html">Go to check-in</a></div>'}
 if(!ticket||isNaN(ticket)){renderError()}else{
 onSnapshot(doc(db,'board',String(ticket)),s=>{if(!s.exists()){renderError();return}latest=s.data();go()},e=>{console.error(e);renderError()});
 onSnapshot(query(collection(db,'board'),where('status','==','waiting')),s=>{window.__w=s;go()},e=>console.error(e));}

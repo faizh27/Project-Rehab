@@ -14,17 +14,17 @@
 </head>
 <body>
 <div class="pin" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pt"><form class="pin-c" id="loginForm">
-<h2 id="pt">Staff sign in</h2><p style="color:var(--mut)">Sign in with your staff account to open the queue dashboard.</p>
-<label for="em" class="gl" style="text-align:left;margin-top:12px">Email</label><input type="text" id="em" inputmode="email" autocomplete="username" style="margin-top:0;font-size:17px;letter-spacing:0;text-align:left">
-<label for="pw" class="gl" style="text-align:left;margin-top:12px">Password</label><input type="password" id="pw" autocomplete="current-password" style="margin-top:0;font-size:17px;letter-spacing:0;text-align:left">
+<h2 id="pt">Staff sign in</h2><p class="mut">Sign in with your staff account to open the queue dashboard.</p>
+<label for="em" class="gl">Email</label><input type="text" id="em" inputmode="email" autocomplete="username">
+<label for="pw" class="gl">Password</label><input type="password" id="pw" autocomplete="current-password">
 <button class="btn" id="loginBtn" type="submit">Sign in</button>
 <div class="err" id="pinErr" role="alert">Could not sign in. Check your email and password.</div></form></div>
 
 <div class="tb"><div><div class="logo">STRIDE <b>KINETICS</b></div><div class="tag">Staff dashboard</div></div>
-<div class="tag" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:var(--acc);display:inline-block"></span>Live</span><button type="button" class="btn btn-s" id="signOut" style="min-height:44px">Sign out</button></div></div>
+<div class="tag tb-r"><span class="dot">Live</span><button type="button" class="btn btn-s" id="signOut">Sign out</button></div></div>
 <main class="wrap wide">
 <div class="sum"><div><div class="n" id="sumWaiting">0</div><div class="l">Waiting</div></div><div><div class="n" id="sumTreatment">0</div><div class="l">In session</div></div><div><div class="n" id="sumCompleted">0</div><div class="l">Completed today</div></div><div><div class="n" id="sumLongest">-</div><div class="l">Longest wait</div></div></div>
-<h2 style="font-size:40px;margin-bottom:14px">Queue</h2>
+<h2 class="q-h">Queue</h2>
 <div class="tabs" role="tablist" aria-label="Queue view"><button role="tab" aria-selected="true" data-tab="active">Active</button><button role="tab" aria-selected="false" data-tab="history">History</button></div>
 <div id="queueList"></div>
 </main>

@@ -16,10 +16,10 @@
 <div class="tb"><div class="logo">STRIDE <b>KINETICS</b></div><div class="tag">Event check-in</div></div>
 <main class="wrap">
 <form id="intakeForm" novalidate>
-<div style="margin-bottom:24px">
+<div class="intro">
 <span class="eyebrow">Get checked out</span>
-<h1 style="font-size:56px">Let&rsquo;s get you seen.</h1>
-<p style="margin-top:10px;color:var(--mut)">Fill this in and we&rsquo;ll add you to the queue. You&rsquo;ll get a ticket number. No need to stand in line, we&rsquo;ll be ready when it&rsquo;s your turn.</p>
+<h1>Let&rsquo;s get you seen.</h1>
+<p>Fill this in and we&rsquo;ll add you to the queue. You&rsquo;ll get a ticket number. No need to stand in line, we&rsquo;ll be ready when it&rsquo;s your turn.</p>
 </div>
 <div class="banner" id="banner" role="alert">Something went wrong submitting your check-in. Please try again, or tell a staff member at the booth.</div>
 
@@ -65,16 +65,16 @@
 <div class="consent"><input type="checkbox" id="consent"><div>
 <label for="consent">I consent to receiving a kinesiology assessment and treatment at this event from a certified practitioner or a licensed therapist affiliated with Stride Kinetics, and to the release of my information as described in the full consent.</label>
 <button type="button" class="linkbtn" id="consentViewBtn">Read the full consent</button></div></div>
-<div class="err" id="err-consent" style="margin:8px 0 0">Please check the consent box to continue.</div>
+<div class="err" id="err-consent">Please check the consent box to continue.</div>
 
-<button type="submit" class="btn" id="submitBtn" style="margin-top:22px">Join the queue</button>
+<button type="submit" class="btn" id="submitBtn" style="margin-top:var(--s3)">Join the queue</button>
 </form>
 </main>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal"><div class="grab" aria-hidden="true"></div>
 <div class="modal-h"><h2 id="mt">Consent</h2><button type="button" class="x" id="mx" aria-label="Close">&times;</button></div>
 <div class="modal-b"><p>I, the undersigned, do hereby consent to an examination and treatment performed by a certified practitioner, and/or a licensed therapist connected with or affiliated with Stride Kinetics. I understand that this may involve the use of various physical and electrical modalities, and/or the use of exercise equipment. I authorize Stride Kinetics to communicate and release medical information with my medical healthcare professional, Law Firm(s)/Lawyers, and Insurance Companies involved in my direct care and/or case. As well as to obtain any medical records, including investigations and reports for the purpose of my care.</p></div>
-<button type="button" class="btn" id="md" style="margin-top:16px">Close</button></div></div>
+<button type="button" class="btn" id="md" style="margin-top:var(--s3)">Close</button></div></div>
 <div class="load" id="load" role="status" aria-label="Submitting"><div class="spin"></div></div>
 
 <script type="module">
