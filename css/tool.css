@@ -1,7 +1,7 @@
-/* Event tools (check-in, status, dashboard). Same palette as the site: 60 black, 30 grey, 10 mango.
+/* Event tools (check-in, status, dashboard). Same palette as the site: 60 black, 30 grey, 10 neon green.
    Greys: surfaces match --bg exactly (borders separate them); --alert-bg sits >=15 lightness points above --bg.
    Type scale: S 14 / M 17 / L 30 / XL 56 / XXL 88 (ticket number only). Spacing: 6 / 12 / 24 / 48. Controls: 56px (thumb-first). */
-:root{--pri:#34373C;--acc:#FFA62B;--acc-ink:#0F1012;--bg:#0F1012;--ink:#F5F5F4;--mut:#B8BABE;--on:#F5F5F4;--onm:#B8BABE;--line:#4A4E55;--bd:#6B7079;--shc:#575B62;--alert:#FF6B5E;--alert-bg:#6E211B;--alert-ink:#FFE1DC;--ok:#5BD08A;
+:root{--pri:#34373C;--acc:#39FF14;--acc-ink:#0F1012;--bg:#0F1012;--ink:#F5F5F4;--mut:#B8BABE;--on:#F5F5F4;--onm:#B8BABE;--line:#4A4E55;--bd:#6B7079;--shc:#575B62;--alert:#FF6B5E;--alert-bg:#6E211B;--alert-ink:#FFE1DC;--ok:#5BD08A;
 --disp:'Bebas Neue',Impact,'Arial Narrow',sans-serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
 --t-s:14px;--t-m:17px;--t-l:30px;--t-xl:56px;--t-xxl:88px;--s1:6px;--s2:12px;--s3:24px;--s4:48px;--ctl:56px;--sh:6px}
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}

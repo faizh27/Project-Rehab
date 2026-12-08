@@ -1,9 +1,9 @@
 /* Stride Kinetics - shared styles.
-   Palette 60/30/10: 60% black base (--bg), 30% grey (--pri/--tint: header, bands, footer), 10% mango (--acc, actions + key numbers only). All text pairs pass WCAG AA.
+   Palette 60/30/10: 60% black base (--bg), 30% grey (--pri/--tint: header, bands, footer), 10% neon green (--acc, actions + key numbers only). All text pairs pass WCAG AA.
    Greys: --bg L5, --pri/--tint L23, shadows L38 (each step >=15 lightness points; cards always sit on a >=15pt step or match exactly).
    Type scale (one scale, no near misses): S 14 / M 17 / L 30 / XL 40-80 / XXL 64-120. Nothing else.
    Spacing (equal or double only): 6 / 12 / 24 / 48 / 96. Shadows: 6px, 12px on hover. Controls: 48px tall. */
-:root{--pri:#34373C;--acc:#FFA62B;--acc-ink:#0F1012;--bg:#0F1012;--tint:#34373C;--ink:#F5F5F4;--mut:#B8BABE;--on:#F5F5F4;--onm:#B8BABE;--line:#4A4E55;--bd:#6B7079;--shc:#575B62;
+:root{--pri:#34373C;--acc:#39FF14;--acc-ink:#0F1012;--bg:#0F1012;--tint:#34373C;--ink:#F5F5F4;--mut:#B8BABE;--on:#F5F5F4;--onm:#B8BABE;--line:#4A4E55;--bd:#6B7079;--shc:#575B62;
 --disp:'Bebas Neue',Impact,'Arial Narrow',sans-serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
 --t-s:14px;--t-m:17px;--t-l:30px;--t-xl:clamp(40px,6vw,80px);--t-xxl:clamp(64px,9vw,120px);
 --s1:6px;--s2:12px;--s3:24px;--s4:48px;--s5:96px;--sp:var(--s5);--gut:var(--s3);--sh:6px;--ctl:48px}

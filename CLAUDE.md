@@ -44,7 +44,7 @@ Almost-equal size, shade or spacing looks like a mistake. Make it identical or o
 | Shadow | `--sh` 6px, 12px on hover | 6px |
 
 - Headings at least 1.5x body.
-- Colour (60/30/10): 60% black `--bg` #0F1012, 30% grey `--pri`/`--tint` #34373C, 10% mango `--acc` #FFA62B (CTAs, key numbers, active nav only). Borders `--bd`, hard shadows `--shc`.
+- Colour (60/30/10): 60% black `--bg` #0F1012, 30% grey `--pri`/`--tint` #34373C, 10% neon green `--acc` #39FF14 (CTAs, key numbers, active nav only). Borders `--bd`, hard shadows `--shc`.
 - Greys: `--bg` L5, `--pri`/`--tint` L23, `--shc` L38. A card either matches its background exactly or sits >= 15 lightness points away. In tools, `--alert-bg` is also >= 15 away from `--bg`.
 - Spacing: equal or double within a pattern, never 12 vs 16.
 - Sizes: similar elements are equal, or differ by a big jump (~+80%).
