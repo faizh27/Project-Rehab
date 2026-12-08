@@ -89,15 +89,23 @@
   // contact form: opens the visitor's email app with the details filled in (no third-party service)
   var cf = $('#cf');
   if (cf) {
-    var btn = $('button[type=submit]', cf), fm = $('#fm');
+    var btn = $('button[type=submit]', cf), fm = $('#fm'), label = btn.textContent;
+    var done = function () { fm.textContent = 'Thanks, we got it. We typically respond within one business day.'; pulse(btn); };
     cf.addEventListener('submit', function (e) {
-      if (btn.getAttribute('aria-busy') === 'true') { e.preventDefault(); return; }
-      btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Sending…';
+      e.preventDefault();
+      if (btn.getAttribute('aria-busy') === 'true') return;
+      if (cf.botcheck && cf.botcheck.checked) return;
+      btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Sending…'; fm.textContent = '';
+      var data = Object.fromEntries(new FormData(cf));
+      delete data.redirect;
+      if (data.team) data.subject = 'Call request: ' + data.team;
+      if ((data.contact || '').indexOf('@') > -1) data.replyto = data.contact;
+      fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { return r.json().then(function (d) { if (!r.ok || !d.success) throw 0; }); })
+        .then(function () { cf.reset(); done(); })
+        .catch(function () { fm.innerHTML = 'That didn&rsquo;t send. Try again, or email <a href="mailto:faraz@stridekinetics.ca">faraz@stridekinetics.ca</a>.'; })
+        .then(function () { btn.removeAttribute('aria-busy'); btn.textContent = label; });
     });
-    window.addEventListener('pageshow', function () { btn.removeAttribute('aria-busy'); btn.textContent = 'Book a call with us'; });
-    if (/[?&]sent=1/.test(location.search)) {
-      fm.textContent = 'Thanks, we got it. We typically respond within one business day.';
-      pulse(btn);
-      history.replaceState(null, '', location.pathname + '#cf');
-    }
-  }})();
+    if (/[?&]sent=1/.test(location.search)) { done(); history.replaceState(null, '', location.pathname + '#cf'); }
+  }
+})();
