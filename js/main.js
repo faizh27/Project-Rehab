@@ -90,10 +90,28 @@
   var cf = $('#cf');
   if (cf) cf.addEventListener('submit', function (e) {
     e.preventDefault();
+    var btn = $('button[type=submit]', cf), fm = $('#fm');
+    if (btn.getAttribute('aria-busy') === 'true') return;
     var f = cf.elements, g = function (n) { return (f[n] && f[n].value || '').trim(); };
-    var body = 'Name: ' + g('name') + '\nContact: ' + g('contact') + '\nTeam/Club: ' + g('team') + '\nSport: ' + g('sport') + '\nRoster size: ' + g('roster') + '\n\n' + g('message');
-    window.location.href = 'mailto:faraz@stridekinetics.ca?subject=' + encodeURIComponent('Call request: ' + (g('team') || g('name'))) + '&body=' + encodeURIComponent(body);
-    $('#fm').textContent = 'Opening your email app. If nothing opens, email faraz@stridekinetics.ca directly.';
-    pulse($('button[type=submit]', cf));
-  });
-})();
+    if (g('_honey')) return;
+    var label = btn.textContent;
+    btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Sending…'; fm.textContent = '';
+    fetch('https://formsubmit.co/ajax/faraz@stridekinetics.ca', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: 'Call request: ' + (g('team') || g('name')),
+        _template: 'table', _captcha: 'false', _replyto: g('contact').indexOf('@') > -1 ? g('contact') : undefined,
+        Name: g('name'), Contact: g('contact'), 'Team/Club': g('team'), Sport: g('sport'), 'Roster size': g('roster'), Message: g('message')
+      })
+    }).then(function (r) { return r.json().then(function (d) { if (!r.ok || String(d.success) !== 'true') throw 0; }); })
+      .then(function () {
+        cf.reset(); btn.textContent = 'Sent'; fm.textContent = 'Thanks, we got it. We typically respond within one business day.';
+        pulse(btn); setTimeout(function () { btn.textContent = label; }, 3000);
+      })
+      .catch(function () {
+        btn.textContent = label;
+        fm.innerHTML = 'That didn&rsquo;t send. Try again, or email <a href="mailto:faraz@stridekinetics.ca">faraz@stridekinetics.ca</a>.';
+      })
+      .then(function () { btn.removeAttribute('aria-busy'); });
+  });})();

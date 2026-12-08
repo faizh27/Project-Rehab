@@ -27,6 +27,7 @@ section{padding:var(--sp) 0}
 .lead{font-weight:600}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--ctl);padding:0 var(--s3);background:var(--acc);color:var(--acc-ink);border:2px solid var(--acc);font:600 var(--t-m) var(--sans);text-decoration:none;cursor:pointer;text-align:center;transition:filter .15s}
 .btn:hover{filter:brightness(1.06)}
+.btn[aria-busy=true]{cursor:progress;filter:saturate(.6)}
 .btn-s{white-space:nowrap;font-size:var(--t-s)}
 .lnk{font-weight:600;text-decoration:underline;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:var(--ctl)}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--bd);outline-offset:3px}
