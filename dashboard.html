@@ -44,11 +44,16 @@ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function pulse(el){if(!el||rm)return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');el.addEventListener('animationend',()=>el.classList.remove('pulse'),{once:true})}
 let flash=null,seen=null;
 $('signOut').onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{if(u){$('pinGate').style.display='none';listen()}else{if(unsub){unsub();unsub=null}cache=[];$('queueList').innerHTML='';$('pinGate').style.display='flex';$('em').focus()}});
-let tab='active',cache=[];
+onAuthStateChanged(auth,u=>{if(u){$('pinGate').style.display='none';listen()}else{if(unsub){unsub();unsub=null}cache=[];all=[];$('queueList').innerHTML='';$('pinGate').style.display='flex';$('em').focus()}});
+let tab='active',cache=[],all=[];
+/* The dashboard only shows today. Open tickets also stay for 12 hours, so a queue running past midnight is not lost. Older records stay in the database. */
+const isToday=iso=>new Date(iso).toDateString()===new Date().toDateString();
+const current=e=>isToday(e.submittedAt)||(!['completed','no-show'].includes(e.status)&&Date.now()-new Date(e.submittedAt)<432e5);
+function refresh(){cache=all.filter(current);summary()}
+setInterval(()=>{if(auth.currentUser)refresh()},60000);
 const toastEl=$('toast');let tt;function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2200)}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));tab=b.dataset.tab;draw()});
-function listen(){if(unsub)unsub();$('queueList').innerHTML='<div class="empty">Loading the queue...</div>';unsub=onSnapshot(collection(db,'queue'),s=>{cache=s.docs.map(d=>d.data());summary();draw()},e=>{console.error('Queue listener failed',e);$('queueList').innerHTML='<div class="empty">This account is not set up as staff, or the connection failed. Ask your team lead.</div>'})}
+function listen(){if(unsub)unsub();$('queueList').innerHTML='<div class="empty">Loading the queue...</div>';unsub=onSnapshot(collection(db,'queue'),s=>{all=s.docs.map(d=>d.data());refresh();draw()},e=>{console.error('Queue listener failed',e);$('queueList').innerHTML='<div class="empty">This account is not set up as staff, or the connection failed. Ask your team lead.</div>'})}
 const since=iso=>'~'+Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000))+' min';
 function summary(){const w=cache.filter(e=>e.status==='waiting');$('sumWaiting').textContent=w.length;$('sumTreatment').textContent=cache.filter(e=>e.status==='in-treatment').length;$('sumCompleted').textContent=cache.filter(e=>e.status==='completed').length;$('sumLongest').textContent=w.length?'~'+Math.round(Math.max(...w.map(e=>(Date.now()-new Date(e.submittedAt).getTime())/60000)))+' min':'-'}
 const LBL={waiting:'Waiting',called:'Called','in-treatment':'In session',completed:'Completed','no-show':'No-show'};
@@ -58,7 +63,7 @@ if(a&&a.dataset&&a.dataset.sn){ft=a.dataset.sn;s0=a.selectionStart;s1=a.selectio
 box.innerHTML='';let list;const prevSeen=seen;seen=new Set(cache.map(x=>x.ticket));
 if(tab==='active'){list=cache.filter(e=>['waiting','called','in-treatment'].includes(e.status));const ord={'in-treatment':0,called:1,waiting:2};list.sort((x,y)=>{if(!!x.priority!==!!y.priority)return x.priority?-1:1;if(ord[x.status]!==ord[y.status])return ord[x.status]-ord[y.status];return x.ticket-y.ticket})}
 else{list=cache.filter(e=>['completed','no-show'].includes(e.status));list.sort((x,y)=>y.ticket-x.ticket)}
-if(!list.length){box.innerHTML='<div class="empty">'+(tab==='active'?'No one in the queue right now.':'No history yet.')+'</div>';return}
+if(!list.length){box.innerHTML='<div class="empty">'+(tab==='active'?'No one in the queue right now.':'No history today.')+'</div>';return}
 list.forEach(e=>{
 const open=!['completed','no-show'].includes(e.status);
 const t=e.ticket;let acts='';
