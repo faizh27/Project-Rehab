@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/tool.css">
 </head>
 <body>
-<div class="tb"><div class="logo">STRIDE <b>KINETICS</b></div><div class="tag">Event check-in</div></div>
+<div class="tb"><div class="logo">STRIDE <b>KINETICS</b></div><div class="tag">Check-in</div></div>
 <main class="wrap">
 <form id="intakeForm" novalidate>
 <div class="intro">
@@ -21,7 +21,7 @@
 <h1>Let&rsquo;s get you seen.</h1>
 <p>Fill this in and we&rsquo;ll add you to the queue. You&rsquo;ll get a ticket number. No need to stand in line, we&rsquo;ll be ready when it&rsquo;s your turn.</p>
 </div>
-<div class="banner" id="banner" role="alert">Something went wrong submitting your check-in. Please try again, or tell a staff member at the booth.</div>
+<div class="banner" id="banner" role="alert">Something went wrong submitting your check-in. Please try again, or tell a staff member.</div>
 
 <div class="field" id="field-name"><label for="name">Full name</label>
 <input type="text" id="name" autocomplete="name" placeholder="First and last name">
@@ -30,9 +30,6 @@
 <div class="field" id="field-phone"><label for="phone">Phone number</label>
 <input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="Mobile number">
 <div class="err" id="err-phone">Enter a phone number so we can reach you.</div></div>
-
-<div class="field"><label for="team">Team / sport <span class="opt">(optional)</span></label>
-<input type="text" id="team" placeholder="e.g. Surrey U16 Soccer"></div>
 
 <div class="field" id="field-area"><span class="gl" id="areaLbl">Where do you need help? <span class="opt">(select all that apply)</span></span>
 <div class="tap-grid" id="areaGrid" role="group" aria-labelledby="areaLbl">
@@ -51,7 +48,7 @@
 <button type="button" class="tap tog" id="moreBtn" aria-expanded="false" aria-controls="moreAreas">More areas: hip, shoulder, wrist, other</button>
 </div>
 <div class="err" id="err-area">Pick at least one area.</div>
-<div class="urgent-note" id="urgentNote" role="alert"><strong>Please tell a staff member right away</strong>Don&rsquo;t wait in the queue for head injuries or possible concussions. Come find us at the booth now.</div>
+<div class="urgent-note" id="urgentNote" role="alert"><strong>Please tell a staff member right away</strong>Don&rsquo;t wait in the queue for head injuries or possible concussions. Come find us now.</div>
 </div>
 
 <div class="field"><span class="gl" id="lvlLbl">How bad is it right now?</span>
@@ -60,7 +57,7 @@
 </div><div class="lvl-l"><span>Mild</span><span>Severe</span></div></div>
 
 <div class="field"><label for="notes">Anything else we should know <span class="opt">(optional)</span></label>
-<textarea id="notes" placeholder="e.g. Rolled my ankle during the last match"></textarea></div>
+<textarea id="notes" placeholder="e.g. Rolled my ankle last week"></textarea></div>
 
 <div class="consent"><input type="checkbox" id="consent"><div>
 <label for="consent">I consent to receiving a kinesiology assessment and treatment at this event from a certified practitioner or a licensed therapist affiliated with Stride Kinetics, and to the release of my information as described in the full consent.</label>
@@ -111,14 +108,14 @@ $('consent').addEventListener('change',()=>{if($('consent').checked){$('err-cons
 function validate(){const n=$('name').value.trim(),p=$('phone').value.trim(),c=$('consent').checked;tf('field-name','err-name',n.length>0);tf('field-phone','err-phone',p.length>=7);$('err-area').classList.toggle('show',!areas.length);$('err-consent').classList.toggle('show',!c);$('field-area').classList.toggle('need',!areas.length);document.querySelector('.consent').classList.toggle('need',!c);const ok=n.length>0&&p.length>=7&&areas.length>0&&c;form.classList.toggle('staged',!ok);if(!ok){const f=document.querySelector('.err.show');if(f)f.scrollIntoView({block:'center'})}return ok}
 $('intakeForm').addEventListener('submit',async e=>{e.preventDefault();$('banner').classList.remove('show');if(!validate())return;
 const btn=$('submitBtn');btn.disabled=true;$('load').classList.add('show');
-const entry0={name:$('name').value.trim(),phone:$('phone').value.trim(),team:$('team').value.trim(),notes:$('notes').value.trim()};
+const entry0={name:$('name').value.trim(),phone:$('phone').value.trim(),notes:$('notes').value.trim()};
 try{
 const ref=doc(db,'meta','counter');
 const now=new Date().toISOString();
 const urgent=areas.includes('Head / Possible Concussion');
 /* One transaction writes the counter, the private record (staff only) and the public board entry (no personal info). */
 const t=await runTransaction(db,async tx=>{const s=await tx.get(ref);const nx=s.exists()?(s.data().value||0)+1:1;tx.set(ref,{value:nx});
-tx.set(doc(db,'queue',String(nx)),{ticket:nx,name:entry0.name,phone:entry0.phone,team:entry0.team||null,area:areas,pain:pain||null,notes:entry0.notes||null,priority:urgent,status:'waiting',submittedAt:now,consentText:CONSENT_TEXT,consentAcceptedAt:now});
+tx.set(doc(db,'queue',String(nx)),{ticket:nx,name:entry0.name,phone:entry0.phone,area:areas,pain:pain||null,notes:entry0.notes||null,priority:urgent,status:'waiting',submittedAt:now,consentText:CONSENT_TEXT,consentAcceptedAt:now});
 tx.set(doc(db,'board',String(nx)),{ticket:nx,status:'waiting',urgent:urgent,submittedAt:now});
 return nx});
 location.href='status.html?ticket='+t;return;
