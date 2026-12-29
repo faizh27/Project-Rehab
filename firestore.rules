@@ -21,7 +21,7 @@ service cloud.firestore {
         && d.ticket is int
         && d.name is string && d.name.size() > 0 && d.name.size() <= 100
         && d.phone is string && d.phone.size() >= 7 && d.phone.size() <= 30
-        && (d.team == null || (d.team is string && d.team.size() <= 100))
+        && (d.get('team', null) == null || (d.team is string && d.team.size() <= 100))
         && d.area is list && d.area.size() > 0 && d.area.size() <= 10
         && (d.pain == null || (d.pain is string && d.pain in ['1','2','3','4','5']))
         && (d.notes == null || (d.notes is string && d.notes.size() <= 500))
